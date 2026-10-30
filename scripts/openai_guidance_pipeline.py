@@ -19,6 +19,7 @@ import urllib.request
 import uuid
 
 VERSION = 'ngsl-guidance-v1-20261030'
+ACCOUNTING_VERSION = 'cache-writes-v2-20261030'
 NANO = 1_000_000_000
 MAX_CEILING = 27_990_000_000
 MAX_BODY = 2 * 1024 * 1024
@@ -204,14 +205,28 @@ def read_contexts(out):
     return contexts
 
 
+def usage_counts(usage):
+    """Return disjoint billed token categories; malformed usage is never free."""
+    inp, output = usage['input_tokens'], usage['output_tokens']
+    details = usage.get('input_tokens_details', {})
+    cached, written = details.get('cached_tokens', 0), details.get('cache_write_tokens', 0)
+    short, long = written, 0  # This campaign's requests use the default 30-minute lifetime.
+    if 'cache_write_tokens_details' in details:
+        lifetimes = details['cache_write_tokens_details']
+        short, long = lifetimes['ttl_30m_tokens'], lifetimes['ttl_12h_tokens']
+    if (any(type(x) is not int or x < 0 for x in (inp, output, cached, written, short, long))
+            or cached+written > inp or short+long != written):
+        raise ValueError('invalid_usage_counts')
+    return inp, output, cached, written, short, long
+
+
 def usage_cost(model, usage):
     try:
-        inp, output = usage['input_tokens'], usage['output_tokens']
-        cached = usage.get('input_tokens_details', {}).get('cached_tokens', 0)
-        if any(type(x) is not int or x < 0 for x in (inp, output, cached)) or cached > inp: return None
+        inp, output, cached, written, short, long = usage_counts(usage)
         rates = RATES[model]
-        return (inp-cached)*rates[0]+cached*rates[1]+output*rates[2]
-    except (KeyError, TypeError, AttributeError): return None
+        return ((inp-cached-written)*rates[0]+cached*rates[1]
+                +short*(rates[0]*5//4)+long*(rates[0]*5//2)+output*rates[2])
+    except (KeyError, TypeError, AttributeError, ValueError): return None
 
 
 def response_model_matches(expected, actual):
@@ -224,7 +239,13 @@ class Ledger:
         self.path = Path(path)
         if ceiling is None and not self.path.exists(): raise PipelineError('missing_ledger')
         if ceiling is not None:
-            fd = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600); os.close(fd)
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+            except FileExistsError:
+                created = False
+            else:
+                os.close(fd)
+                created = True
             with self.connect() as db:
                 db.executescript('''CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT);
                 CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY,job TEXT,phase TEXT,model TEXT,
@@ -235,6 +256,8 @@ class Ledger:
                 db.execute("INSERT OR IGNORE INTO meta VALUES('ceiling',?)", (str(ceiling),))
                 if int(db.execute("SELECT value FROM meta WHERE key='ceiling'").fetchone()[0]) != ceiling:
                     raise PipelineError('cannot_replace_ceiling')
+                if created:
+                    db.execute("INSERT INTO meta VALUES('accounting_version',?)", (ACCOUNTING_VERSION,))
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=30, isolation_level=None)
@@ -260,6 +283,16 @@ class Ledger:
         row = db.execute("SELECT value FROM meta WHERE key='stop'").fetchone()
         return row[0] if row else None
 
+    def _accounting_version(self, db):
+        row = db.execute("SELECT value FROM meta WHERE key='accounting_version'").fetchone()
+        return row[0] if row else None
+
+    def require_accounting_version(self, db=None):
+        if db is None:
+            with self.connect() as connection: return self.require_accounting_version(connection)
+        if self._accounting_version(db) != ACCOUNTING_VERSION:
+            raise PipelineError('accounting_reconciliation_required')
+
     def set_stop(self, reason, force=False):
         with self.transaction() as db:
             if force or not self._stop(db) or self._stop(db) in RESUMABLE:
@@ -273,6 +306,7 @@ class Ledger:
     def reserve_pair(self, job, contexts, draft_model, review_model, draft_max, review_max):
         if min(draft_max, review_max) < 0: raise PipelineError('negative_reservation')
         with self.transaction() as db:
+            self.require_accounting_version(db)
             if self._stop(db) not in RESUMABLE: raise PipelineError('persistent_stop_requires_reconciliation')
             ceiling = int(db.execute("SELECT value FROM meta WHERE key='ceiling'").fetchone()[0])
             used = db.execute('SELECT COALESCE(SUM(spent+reserved),0) FROM requests').fetchone()[0]
@@ -286,6 +320,7 @@ class Ledger:
 
     def dispatch(self, rid):
         with self.transaction() as db:
+            self.require_accounting_version(db)
             if self._stop(db) not in RESUMABLE: raise PipelineError('persistent_stop_requires_reconciliation')
             row = db.execute('SELECT * FROM requests WHERE id=?',(rid,)).fetchone()
             if row['state'] != 'reserved': raise PipelineError('request_not_reserved')
@@ -344,8 +379,11 @@ class Ledger:
         with self.connect() as db:
             spent, reserved = db.execute('SELECT COALESCE(SUM(spent),0),COALESCE(SUM(reserved),0) FROM requests').fetchone()
             ceiling = int(db.execute("SELECT value FROM meta WHERE key='ceiling'").fetchone()[0])
+            accounting_version = self._accounting_version(db)
             return dict(ceiling_nanodollars=ceiling, spent_nanodollars=spent, reserved_nanodollars=reserved,
-                        remaining_nanodollars=ceiling-spent-reserved, stop_reason=self._stop(db))
+                        remaining_nanodollars=ceiling-spent-reserved, stop_reason=self._stop(db),
+                        accounting_version=accounting_version, required_accounting_version=ACCOUNTING_VERSION,
+                        accounting_reconciliation_required=accounting_version != ACCOUNTING_VERSION)
 
 
 def text_schema(maximum):
@@ -388,7 +426,7 @@ def make_request(contexts, phase, model, proposals=None):
     count = len(contexts)
     payload = dict(phase=phase, contexts=contexts)
     if phase == 'review': payload['proposals'] = proposals or []
-    request = dict(model=model, store=False, service_tier='default',
+    request = dict(model=model, store=False, service_tier='default', prompt_cache_options={'ttl':'30m'},
                    reasoning={'effort': 'medium' if phase=='review' and model=='gpt-6-astra' else 'low'},
                    max_output_tokens=(1024+700*count if phase=='draft' else 1536+500*count),
                    input=[{'role':'system','content':SYSTEM}, {'role':'user','content':encoded(payload).decode()}],
@@ -401,7 +439,7 @@ def maximum_cost(request, extra_input=0):
     tokens = estimate_input(request)+extra_input
     if tokens >= MAX_INPUT: raise PipelineError('request_input_too_large')
     rates = RATES[request['model']]
-    return tokens*rates[0]+request['max_output_tokens']*rates[2]
+    return tokens*(rates[0]*5//4)+request['max_output_tokens']*rates[2]
 
 
 def validate_schema(value, schema):
@@ -651,6 +689,7 @@ def run(out, pilot_words=50, workers=2, continue_run=False, transport=None):
         manifest = manifest_for(out)
         contexts = read_contexts(out)
         ledger = Ledger(out/'ledger.sqlite')
+        ledger.require_accounting_version()
         if ledger.unresolved():
             ledger.set_stop('unresolved_dispatched_request')
             return _report(out)
@@ -777,13 +816,16 @@ def _report(out):
     by_model = {}
     for row in rows:
         info = by_model.setdefault(row['model'],dict(requests=0,input_tokens=0,cached_tokens=0,output_tokens=0,
+                                                    cache_write_tokens=0,ttl_30m_tokens=0,ttl_12h_tokens=0,
                                                     spent_nanodollars=0,reserved_nanodollars=0,missing_usage=0))
         info['requests'] += row['attempt']
         info['spent_nanodollars'] += row['spent']; info['reserved_nanodollars'] += row['reserved']
         usage = json.loads(row['usage']) if row['usage'] else None
         if usage_cost(row['model'],usage) is not None:
-            info['input_tokens'] += usage['input_tokens']; info['output_tokens'] += usage['output_tokens']
-            info['cached_tokens'] += usage.get('input_tokens_details',{}).get('cached_tokens',0)
+            inp, output, cached, written, short, long = usage_counts(usage)
+            for key, count in zip(('input_tokens','output_tokens','cached_tokens','cache_write_tokens',
+                                   'ttl_30m_tokens','ttl_12h_tokens'), (inp,output,cached,written,short,long)):
+                info[key] += count
         elif row['spent']: info['missing_usage'] += 1
     reviewed_ids = set(reviews)
     summary = _accounting_status(out)
@@ -795,6 +837,8 @@ def _report(out):
     atomic_json(out/'SUMMARY.json',summary)
     atomic_json(out/'status.json',summary)
     lines = ['# Learner guidance: pending editorial review','',summary['notice'],'',
+             'Accounting version: '+str(summary['accounting_version'])+'; required: '+ACCOUNTING_VERSION,
+             'Accounting reconciliation required: '+str(summary['accounting_reconciliation_required']),
              'Stop reason: '+str(summary['stop_reason']),
              'Estimated spend: $'+format(decimal.Decimal(summary['spent_nanodollars'])/NANO,'.9f'),
              'Outstanding reservation: $'+format(decimal.Decimal(summary['reserved_nanodollars'])/NANO,'.9f'),

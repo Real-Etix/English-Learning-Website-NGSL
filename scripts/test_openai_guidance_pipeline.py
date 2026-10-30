@@ -85,6 +85,114 @@ class PipelineTests(unittest.TestCase):
     def test_cost_counts_output_including_reasoning(self):
         self.assertEqual(p.usage_cost('gpt-6.1-sol', {'input_tokens': 1000, 'input_tokens_details': {'cached_tokens': 400}, 'output_tokens': 200, 'output_tokens_details': {'reasoning_tokens': 150}}), 3240000)
 
+    def test_cache_write_cost_default_and_mixed_lifetimes(self):
+        usage = dict(input_tokens=1000, output_tokens=200,
+                     input_tokens_details=dict(cached_tokens=400, cache_write_tokens=600))
+        self.assertEqual(p.usage_cost('gpt-6.1-sol', usage), 3540000)
+        usage = dict(input_tokens=12000, output_tokens=0,
+                     input_tokens_details=dict(cached_tokens=4000, cache_write_tokens=7000,
+                         cache_write_tokens_details=dict(ttl_30m_tokens=3000, ttl_12h_tokens=4000)))
+        self.assertEqual(p.usage_cost('gpt-6.1-terra', usage), 14950000)
+        usage['input_tokens_details'] = {}
+        self.assertEqual(p.usage_cost('gpt-6.1-terra', usage), 12000000)
+        usage['input_tokens_details']['cache_write_tokens_details'] = dict(ttl_30m_tokens=0, ttl_12h_tokens=0)
+        self.assertEqual(p.usage_cost('gpt-6.1-terra', usage), 12000000)
+
+    def test_cache_write_usage_rejects_invalid_counts_and_lifetime_details(self):
+        base = dict(input_tokens=1000, output_tokens=200,
+                    input_tokens_details=dict(cached_tokens=400, cache_write_tokens=600,
+                        cache_write_tokens_details=dict(ttl_30m_tokens=600, ttl_12h_tokens=0)))
+        invalid = []
+        for key in ('input_tokens', 'output_tokens', 'cached_tokens', 'cache_write_tokens',
+                    'ttl_30m_tokens', 'ttl_12h_tokens'):
+            for value in (-1, True, 1.5, '1', None):
+                usage = copy.deepcopy(base)
+                target = usage if key in ('input_tokens', 'output_tokens') else usage['input_tokens_details']
+                if key.startswith('ttl_'): target = target['cache_write_tokens_details']
+                target[key] = value
+                invalid.append(usage)
+        for details in (None, {}, {'ttl_30m_tokens': 600}, {'ttl_30m_tokens': 599, 'ttl_12h_tokens': 0}):
+            usage = copy.deepcopy(base)
+            usage['input_tokens_details']['cache_write_tokens_details'] = details
+            invalid.append(usage)
+        usage = copy.deepcopy(base)
+        usage['input_tokens_details']['cache_write_tokens'] = 601
+        usage['input_tokens_details']['cache_write_tokens_details']['ttl_30m_tokens'] = 601
+        invalid.append(usage)
+        for usage in invalid:
+            with self.subTest(usage=usage): self.assertIsNone(p.usage_cost('gpt-6.1-sol', usage))
+
+    def test_cache_write_reservation_and_request_pin_for_all_models(self):
+        contexts = p.read_contexts(self.prepared())[:1]
+        for model, rates in p.RATES.items():
+            for phase in ('draft', 'review'):
+                with self.subTest(model=model, phase=phase):
+                    request = p.make_request(contexts, phase, model)
+                    self.assertEqual(request.get('prompt_cache_options'), {'ttl': '30m'})
+                    expected = (p.estimate_input(request)+123)*rates[0]*5//4 + request['max_output_tokens']*rates[2]
+                    self.assertEqual(p.maximum_cost(request, 123), expected)
+
+    def test_new_ledger_records_accounting_version_without_manifest_change(self):
+        out = self.prepared()
+        value = p.status(out)
+        self.assertEqual(value.get('accounting_version'), 'cache-writes-v2-20261030')
+        self.assertEqual(value.get('required_accounting_version'), 'cache-writes-v2-20261030')
+        self.assertIs(value.get('accounting_reconciliation_required'), False)
+        self.assertEqual(json.loads((out/'manifest.json').read_text())['version'], 'ngsl-guidance-v1-20261030')
+
+    def test_legacy_accounting_blocks_run_reservation_dispatch_without_upgrading(self):
+        out = self.prepared()
+        ledger = p.Ledger(out/'ledger.sqlite')
+        draft, _ = ledger.reserve_pair('before', [], 'a', 'b', 20, 30)
+        original_rows = ledger.rows()
+        fake = FakeTransport()
+        for version in (None, 'old-accounting'):
+            with self.subTest(version=version):
+                with ledger.connect() as db:
+                    db.execute("DELETE FROM meta WHERE key='accounting_version'")
+                    if version is not None:
+                        db.execute("INSERT INTO meta VALUES('accounting_version',?)", (version,))
+                reopened = p.Ledger(out/'ledger.sqlite', p.MAX_CEILING)
+                with self.assertRaisesRegex(p.PipelineError, 'accounting_reconciliation_required'):
+                    reopened.reserve_pair('new', [], 'a', 'b', 1, 1)
+                with self.assertRaisesRegex(p.PipelineError, 'accounting_reconciliation_required'):
+                    reopened.dispatch(draft)
+                with patch.object(p, 'load_credentials', side_effect=AssertionError('no credentials')):
+                    with self.assertRaisesRegex(p.PipelineError, 'accounting_reconciliation_required'):
+                        p.run(out, pilot_words=1, transport=fake)
+                    for value in (p.status(out), p.report(out)):
+                        self.assertEqual(value.get('accounting_version'), version)
+                        self.assertIs(value.get('accounting_reconciliation_required'), True)
+                        self.assertEqual(value.get('required_accounting_version'), 'cache-writes-v2-20261030')
+                self.assertEqual(reopened.rows(), original_rows)
+        self.assertEqual(fake.calls, [])
+
+    def test_cache_write_end_to_end_report_reconciles_without_duplicate_calls(self):
+        out = self.prepared()
+        fake = FakeTransport()
+        def cached_transport(request):
+            result = fake(request)
+            details = dict(cached_tokens=20, cache_write_tokens=60)
+            if len(fake.calls) == 2:
+                details['cache_write_tokens_details'] = dict(ttl_30m_tokens=30, ttl_12h_tokens=30)
+            result['usage']['input_tokens_details'] = details
+            return result
+        p.run(out, pilot_words=1, transport=cached_transport)
+        p.run(out, pilot_words=1, transport=cached_transport)
+        summary = p.report(out)
+        self.assertEqual(len(fake.calls), 2)
+        self.assertEqual(summary.get('accounting_version'), 'cache-writes-v2-20261030')
+        rows = p.Ledger(out/'ledger.sqlite').rows()
+        self.assertEqual(summary['spent_nanodollars'], sum(p.usage_cost(r['model'], json.loads(r['usage'])) for r in rows))
+        self.assertEqual(summary['reserved_nanodollars'], 0)
+        for index, model in enumerate(('gpt-6.1-sol', 'gpt-6-astra')):
+            info = summary['models'][model]
+            self.assertEqual(info.get('cache_write_tokens'), 60)
+            self.assertEqual(info.get('ttl_30m_tokens'), 60 if index == 0 else 30)
+            self.assertEqual(info.get('ttl_12h_tokens'), 0 if index == 0 else 30)
+            self.assertEqual(info['spent_nanodollars'], rows[index]['spent'])
+        self.assertIn('cache-writes-v2-20261030', (out/'REVIEW.md').read_text())
+
     def test_atomic_concurrent_ceiling_and_reopen(self):
         path = self.root/'ledger.sqlite'
         p.Ledger(path, 100)

@@ -42,9 +42,24 @@ Models and rates (nanodollars per token: input / cached input / total output):
   gpt-6-astra   10000 / 1000 / 50000
   gpt-6.1-terra 1000 / 50 / 5000
   gpt-6-luna    100 / 10 / 500
+The fixed table and immutable prompt/manifest version stay unchanged. Cache-write
+pricing uses the separate accounting version cache-writes-v2-20261030. Total input
+includes disjoint ordinary input, cached reads and writes. Exact integer cost is:
+  (input-cached-writes)*input_rate + cached*cached_rate
+  + ttl_30m_tokens*(input_rate*5//4) + ttl_12h_tokens*(input_rate*5//2)
+  + output_tokens*output_rate
+Write rates are total prices, not surcharges. Missing cache_write_tokens means zero;
+writes without lifetime details use this campaign's default 30-minute lifetime.
+When lifetime details are supplied, both nonnegative integer counts must sum to
+writes. Invalid counts or cached+writes greater than input trigger conservative
+maximum charging. Output already includes reasoning; do not charge it again.
+Official reference: https://developers.openai.com/api/docs/guides/prompt-caching
 Draft reasoning is low; Astra review reasoning is medium. Initial batches contain
 five senses. Draft max output is 1024+700*count, review is 1536+500*count. Responses
 requests use store:false, service_tier:default, no tools and strict JSON Schema.
+Every request pins prompt_cache_options.ttl to 30m. Reservations price every
+conservatively estimated input token at the 30-minute write rate (input_rate*5//4),
+plus maximum output at the output rate, without assuming any discounted reads.
 Draft and review schemas restrict IDs and context hashes to the supplied immutable
 batch values. Local validation still requires the exact ID set without duplicates
 and each ID's matching hash; a mismatch stops the run and is never auto-repaired.
@@ -59,6 +74,16 @@ unused reservations; pending in-flight settlements finish before declaring the
 remaining local budget unusable. Output_tokens already includes reasoning tokens.
 Missing/invalid usage is charged at the maximum reservation, never treated as free.
 Spend estimates cannot establish zero provider balance. Reconcile against billing.
+
+Only brand-new ledgers record the current accounting version automatically. Opening
+an existing ledger never marks it upgraded, including reopening with its ceiling.
+Missing or different versions block run, reserve_pair and dispatch before paid
+traffic. There is no override. Root must back up SQLite, reprice saved actual usage
+and conservative unknowns, save a migration receipt and atomically set the version
+after reconciliation. Implementers must not migrate real campaign data. Status and
+report remain available without credentials and show current/required accounting
+versions and accounting_reconciliation_required; old spend remains unreconciled
+until root completes that migration. The authorized USD 27.99 ceiling never changes.
 
 Credentials: paid run obtains the existing openai-credits key in memory using the
 local CCR service URL/query token and getConfig RPC. It refuses any provider base
@@ -105,6 +130,8 @@ Reports distinguish local_budget_exhausted (token estimate), provider credit/quo
 codes, rate_limit_exceeded, invalid_output, credential failure, model mismatch and
 ambiguous/unresolved requests. SUMMARY/status include counts, completed words/senses,
 per-model token/spend totals, reservations, remaining ceiling and stop reason.
+Per-model usage includes cache_write_tokens, ttl_30m_tokens and ttl_12h_tokens;
+reports label the ledger accounting version and any reconciliation requirement.
 Accepted, revised and withheld outputs ALL stay in review; revised replacements also
 require editorial inspection. Pending drafts and not-drafted senses are counted
 honestly. Original dictionary quotes, IDs, definitions, examples and publication
