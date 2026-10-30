@@ -282,6 +282,62 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(json.loads(fake.calls[1]['input'][1]['content'])['phase'],'review')
         self.assertEqual(p.status(out)['counts']['accepted'],1)
 
+    def test_transient_draft_batch_write_failure_preserves_funded_review_on_resume(self):
+        out = self.prepared()
+        fake = FakeTransport()
+        atomic_json = p.atomic_json
+        failures = []
+        def fail_draft_batch_once(path, value):
+            if pathlib.Path(path).parent == (out/'drafts').resolve() and not failures:
+                failures.append(path)
+                raise OSError('synthetic transient draft batch write failure')
+            return atomic_json(path, value)
+        with patch.object(p, 'atomic_json', side_effect=fail_draft_batch_once):
+            with self.assertRaisesRegex(OSError, 'synthetic transient'):
+                p.run(out, pilot_words=1, workers=1, transport=fake)
+        self.assertEqual(len(failures), 1)
+        ledger = p.Ledger(out/'ledger.sqlite')
+        draft, review = ledger.rows()
+        self.assertEqual(draft['state'], 'complete')
+        self.assertEqual(review['state'], 'reserved', 'Recoverable paid draft must retain its funded review')
+        self.assertEqual(review['attempt'], 0)
+        self.assertEqual(ledger.totals()['spent_nanodollars'], 1200000)
+        self.assertEqual(ledger.totals()['reserved_nanodollars'], review['maximum'])
+        self.assertFalse(p.status(out)['pilot_complete'])
+        self.assertNotEqual(p.status(out)['stop_reason'], 'pilot_complete')
+        p.run(out, pilot_words=1, workers=1, transport=fake)
+        p.run(out, pilot_words=1, workers=1, transport=fake)
+        self.assertEqual([json.loads(call['input'][1]['content'])['phase'] for call in fake.calls],
+                         ['draft', 'review'])
+        rows = ledger.rows()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual([row['attempt'] for row in rows], [1, 1])
+        self.assertTrue(all(row['state'] == 'complete' for row in rows))
+        status = p.status(out)
+        self.assertEqual(status['spent_nanodollars'], 7200000)
+        self.assertEqual(status['reserved_nanodollars'], 0)
+        self.assertEqual(status['remaining_nanodollars'], status['ceiling_nanodollars']-7200000)
+        self.assertEqual(status['unresolved_requests'], 0)
+        self.assertTrue(status['pilot_complete'])
+        self.assertEqual(status['stop_reason'], 'pilot_complete')
+        self.assertEqual(status['counts'], dict(accepted=1, revised=0, withheld=0, pending=0))
+        proposals = [json.loads(line) for line in (out/'proposals.ndjson').read_text().splitlines()]
+        self.assertEqual(len(proposals), 1)
+        self.assertEqual(proposals[0]['publication_status'], 'review')
+        self.assertEqual(proposals[0]['review_request_id'], review['id'])
+        self.assertEqual(len(list((out/'responses').glob('*.json'))), 2)
+
+    def test_incomplete_pilot_never_claims_pilot_complete_stop(self):
+        out = self.prepared([record('first', 1), record('second', 2)])
+        fake = FakeTransport()
+        p.run(out, pilot_words=1, workers=1, transport=fake)
+        self.assertFalse(p.status(out)['pilot_complete'])
+        self.assertEqual(p.status(out)['stop_reason'], 'pilot_incomplete')
+        p.run(out, pilot_words=2, workers=1, transport=fake)
+        self.assertEqual(len(fake.calls), 4)
+        self.assertTrue(p.status(out)['pilot_complete'])
+        self.assertEqual(p.status(out)['stop_reason'], 'pilot_complete')
+
     def test_all_credit_error_codes_stop_and_retain_no_unsent_reservation(self):
         for code in p.CREDIT_ERRORS:
             with self.subTest(code=code), tempfile.TemporaryDirectory() as directory:

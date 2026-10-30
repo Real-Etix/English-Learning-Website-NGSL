@@ -90,7 +90,11 @@ Recovery rechecks model identity even for existing batches; unexpected-model bat
 remain as evidence and are excluded from usable proposals and paid review.
 Invalid/incomplete model content stops after saving the raw envelope and recording
 usage. Completed envelopes/batches can regenerate missing reports without paid work.
-A crash after a complete draft with a still-reserved review resumes only that review.
+A crash or local validated-draft-batch write failure after a settled draft preserves
+its unsent review reservation; resume rebuilds the draft from its durable raw envelope
+and sends only that review. Persistent anomalies still block further paid work.
+A smaller --pilot-words run reports pilot_incomplete until every manifest pilot sense
+has a durable review; this stop is resumable and never claims a complete pilot.
 A crash before dispatch releases provably unsent work. There is deliberately no
 force/retry/budget-override switch for ambiguous requests or persistent anomalies.
 
