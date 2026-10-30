@@ -367,8 +367,11 @@ GUIDANCE_SCHEMA = object_schema({'patterns': {'type': 'array', 'items': ENTRY_SC
     'caveat': nullable(text_schema(400))})
 
 
-def output_schema(phase):
+def output_schema(phase, contexts=None):
     fields = {'id': text_schema(128), 'context_hash': text_schema(64)}
+    if contexts is not None:
+        for field in ('id', 'context_hash'):
+            fields[field]['enum'] = [context[field] for context in contexts]
     if phase == 'draft': fields['guidance'] = GUIDANCE_SCHEMA
     else:
         fields.update(decision={'type':'string','enum':['accept_proposal','revise_proposal','withhold']},
@@ -389,7 +392,7 @@ def make_request(contexts, phase, model, proposals=None):
                    reasoning={'effort': 'medium' if phase=='review' and model=='gpt-6-astra' else 'low'},
                    max_output_tokens=(1024+700*count if phase=='draft' else 1536+500*count),
                    input=[{'role':'system','content':SYSTEM}, {'role':'user','content':encoded(payload).decode()}],
-                   text={'format': {'type':'json_schema', 'name':'guidance_'+phase, 'strict':True, 'schema':output_schema(phase)}})
+                   text={'format': {'type':'json_schema', 'name':'guidance_'+phase, 'strict':True, 'schema':output_schema(phase, contexts)}})
     if estimate_input(request) >= MAX_INPUT: raise PipelineError('request_input_too_large')
     return request
 

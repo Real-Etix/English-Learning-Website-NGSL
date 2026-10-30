@@ -45,6 +45,9 @@ Models and rates (nanodollars per token: input / cached input / total output):
 Draft reasoning is low; Astra review reasoning is medium. Initial batches contain
 five senses. Draft max output is 1024+700*count, review is 1536+500*count. Responses
 requests use store:false, service_tier:default, no tools and strict JSON Schema.
+Draft and review schemas restrict IDs and context hashes to the supplied immutable
+batch values. Local validation still requires the exact ID set without duplicates
+and each ID's matching hash; a mismatch stops the run and is never auto-repaired.
 The complete serialized request (including schema/context) plus 2048 framing bytes
 is estimated at ONE TOKEN PER UTF-8 BYTE. Review reservation additionally covers
 20,000 bytes per proposal (above every locally validated guidance maximum).

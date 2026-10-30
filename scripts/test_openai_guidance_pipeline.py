@@ -157,6 +157,44 @@ class PipelineTests(unittest.TestCase):
         good = {'id': item['id'], 'context_hash': item['context_hash'], 'decision': 'publish', 'feedback': 'fine', 'replacement': None}
         with self.assertRaises(p.InvalidOutput): p.validate_output({'items': [good]}, contexts, 'review')
 
+    def test_request_schema_constrains_context_metadata(self):
+        contexts = p.read_contexts(self.prepared())[:2]
+        self.assertEqual(len(contexts), 2)
+        original = copy.deepcopy(contexts)
+        for phase in ('draft', 'review'):
+            with self.subTest(phase=phase):
+                request = p.make_request(contexts, phase, 'gpt-6.1-sol')
+                schema = request['text']['format']['schema']
+                items = []
+                for context in contexts:
+                    item = dict(id=context['id'], context_hash=context['context_hash'])
+                    if phase == 'draft':
+                        item['guidance'] = guidance()
+                    else:
+                        item.update(decision='accept_proposal', feedback='Fits this sense.', replacement=None)
+                    items.append(item)
+                value = {'items': items}
+                p.validate_schema(value, schema)
+                self.assertEqual(p.validate_output(value, contexts, phase), items)
+                for field, invalid in (('id', 'unknown-context'), ('id', contexts[0]['id']+'-typo'),
+                                       ('context_hash', 'f'*64),
+                                       ('context_hash', contexts[0]['context_hash'][:32]+contexts[1]['context_hash'][32:])):
+                    with self.subTest(field=field, invalid=invalid):
+                        self.assertNotIn(invalid, [context[field] for context in contexts])
+                        bad = copy.deepcopy(value)
+                        bad['items'][0][field] = invalid
+                        with self.assertRaises(p.InvalidOutput):
+                            p.validate_schema(bad, schema)
+                wrong_pair = copy.deepcopy(value)
+                wrong_pair['items'][0]['context_hash'] = contexts[1]['context_hash']
+                p.validate_schema(wrong_pair, schema)
+                with self.assertRaisesRegex(p.InvalidOutput, 'context_hash_mismatch'):
+                    p.validate_output(wrong_pair, contexts, phase)
+                default_fields = p.output_schema(phase)['properties']['items']['items']['properties']
+                self.assertNotIn('enum', default_fields['id'])
+                self.assertNotIn('enum', default_fields['context_hash'])
+        self.assertEqual(contexts, original)
+
     def test_mistake_comparison_preserves_capitalization_and_normalizes_whitespace(self):
         contexts = p.read_contexts(self.prepared())[:1]
         item = {'id': contexts[0]['id'], 'context_hash': contexts[0]['context_hash'], 'guidance': guidance()}
@@ -257,7 +295,7 @@ class PipelineTests(unittest.TestCase):
         p.run(out, pilot_words=1, transport=fake)
         self.assertTrue(fake.calls)
         self.assertNotEqual(fake.calls[1]['model'], 'gpt-6-astra')
-        with self.assertRaises(p.PipelineError): p.make_request([{'definition': 'x'*272000}], 'draft', 'gpt-6.1-sol')
+        with self.assertRaises(p.PipelineError): p.make_request([{'id': 'synthetic', 'context_hash': 'a'*64, 'definition': 'x'*272000}], 'draft', 'gpt-6.1-sol')
 
     def test_credentials_preflight_failure_is_provably_unsent(self):
         out = self.prepared()
