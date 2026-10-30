@@ -71,7 +71,9 @@ Durability and stop rules:
   ledger.sqlite: atomic reservations, dispatches, usage, response IDs and transitions.
   responses/*.json: raw envelopes, including incomplete/rejected content responses.
   drafts/*.json / reviews/*.json: locally validated batches with model/usage/version.
-  events.ndjson: append-only sanitized transitions, reconstructable from SQLite.
+  events.ndjson: sanitized transitions appended from authoritative SQLite records.
+    A final record without a newline is atomically replayed from SQLite after a
+    torn append; malformed complete records still require reconciliation.
   proposals.ndjson / REVIEW.md / SUMMARY.json / status.json: reconstructable reports.
 All generated files use restrictive permissions and atomic replacement where needed.
 A process lock prevents competing mutators of one campaign directory.
@@ -83,6 +85,9 @@ organization/project limit codes stop immediately and distinctly. Transport time
 5xx/408/redirect or other ambiguous dispatch retains its reservation and blocks
 resume. Any dispatched unresolved row requires root reconciliation, never replay.
 Over-reservation settlements and unexpected response model identities latch an anomaly.
+Model identity checks, conservative charging and the mismatch stop commit together.
+Recovery rechecks model identity even for existing batches; unexpected-model batches
+remain as evidence and are excluded from usable proposals and paid review.
 Invalid/incomplete model content stops after saving the raw envelope and recording
 usage. Completed envelopes/batches can regenerate missing reports without paid work.
 A crash after a complete draft with a still-reserved review resumes only that review.

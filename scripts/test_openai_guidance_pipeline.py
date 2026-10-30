@@ -157,6 +157,22 @@ class PipelineTests(unittest.TestCase):
         good = {'id': item['id'], 'context_hash': item['context_hash'], 'decision': 'publish', 'feedback': 'fine', 'replacement': None}
         with self.assertRaises(p.InvalidOutput): p.validate_output({'items': [good]}, contexts, 'review')
 
+    def test_mistake_comparison_preserves_capitalization_and_normalizes_whitespace(self):
+        contexts = p.read_contexts(self.prepared())[:1]
+        item = {'id': contexts[0]['id'], 'context_hash': contexts[0]['context_hash'], 'guidance': guidance()}
+        item['guidance']['mistake'] = {'incorrect': 'i moved to Paris.', 'correction': 'I moved to Paris.',
+                                       'explanation': 'Capitalize the pronoun I.'}
+        try:
+            validated = p.validate_output({'items': [item]}, contexts, 'draft')
+        except p.InvalidOutput as error:
+            self.fail('Capitalization-only correction was rejected: '+str(error))
+        self.assertEqual(validated, [item])
+        for correction in ('i moved to Paris.', '  i  moved to Paris.  '):
+            with self.subTest(correction=correction):
+                item['guidance']['mistake']['correction'] = correction
+                with self.assertRaisesRegex(p.InvalidOutput, 'identical_mistake_correction'):
+                    p.validate_output({'items': [item]}, contexts, 'draft')
+
     def test_end_to_end_pilot_resume_rebuild_and_corpus_unchanged(self):
         records = [record('word'+str(i), i) for i in range(55)]
         out = self.prepared(records)
@@ -317,6 +333,74 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(fake.calls),1)
         self.assertEqual(p.status(out)['stop_reason'],'response_model_mismatch')
 
+    def test_model_mismatch_stop_is_atomic_with_settlement(self):
+        out = self.prepared()
+        contexts = p.read_contexts(out)[:1]
+        ledger = p.Ledger(out/'ledger.sqlite')
+        ids, supplied, models = p.reserve_job(ledger, contexts)
+        fake = FakeTransport()
+        def wrong_model(request):
+            raw = fake(request)
+            raw['model'] = 'unexpected-paid-model'
+            return raw
+        settle = ledger.settle
+        def crash_after_settlement(*args):
+            settle(*args)
+            raise KeyboardInterrupt()
+        with patch.object(ledger, 'settle', side_effect=crash_after_settlement):
+            with self.assertRaises(KeyboardInterrupt):
+                p.send_phase(out, ledger, ids[0], p.make_request(supplied, 'draft', models[0]),
+                             supplied, 'draft', wrong_model, threading.Event())
+        reopened = p.Ledger(out/'ledger.sqlite')
+        self.assertEqual(reopened.totals()['stop_reason'], 'response_model_mismatch')
+        row = reopened.rows()[0]
+        self.assertEqual(row['spent'], row['maximum'])
+        self.assertEqual(row['reserved'], 0)
+        self.assertEqual(row['response_model'], 'unexpected-paid-model')
+        with self.assertRaises(p.PipelineError): reopened.dispatch(ids[1])
+
+    def test_model_mismatch_recovery_blocks_legacy_crash_window(self):
+        for existing_batch in (False, True):
+            with self.subTest(existing_batch=existing_batch), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                corpus(root)
+                out = root/'out'
+                p.prepare(root, out, '27.99')
+                contexts = p.read_contexts(out)[:1]
+                ledger = p.Ledger(out/'ledger.sqlite')
+                ids, supplied, models = p.reserve_job(ledger, contexts)
+                fake = FakeTransport()
+                request = p.make_request(supplied, 'draft', models[0])
+                raw = fake(request)
+                raw['model'] = 'unexpected-paid-model'
+                ledger.dispatch(ids[0])
+                # Reproduce rows committed by the previous runner before its separate stop write.
+                with ledger.transaction() as db:
+                    db.execute("UPDATE requests SET state='complete',spent=maximum,reserved=0,usage=?,response_id=?,response_model=? WHERE id=?",
+                               (json.dumps(raw['usage']), raw['id'], raw['model'], ids[0]))
+                    ledger._transition(db, ids[0], 'complete')
+                p.atomic_json(out/'responses'/(ids[0]+'.json'), raw)
+                if existing_batch:
+                    p.atomic_json(out/'drafts'/(ids[0]+'.json'), dict(request_id=ids[0], prompt_version=p.VERSION,
+                                  model=models[0], response_model=raw['model'], response_id=raw['id'],
+                                  usage=raw['usage'], items=p.response_content(raw)['items']))
+                p.run(out, pilot_words=1, transport=fake)
+                self.assertEqual(len(fake.calls), 1, 'Recovery must never send the reserved review')
+                self.assertEqual(p.status(out)['stop_reason'], 'response_model_mismatch')
+                self.assertFalse(list((out/'reviews').glob('*.json')))
+
+    def test_model_snapshot_identity_is_accepted(self):
+        out = self.prepared()
+        fake = FakeTransport()
+        def snapshot_model(request):
+            raw = fake(request)
+            raw['model'] += '-2026-10-30'
+            return raw
+        p.run(out, pilot_words=1, transport=snapshot_model)
+        self.assertEqual(len(fake.calls), 2)
+        self.assertEqual(p.status(out)['counts']['accepted'], 1)
+        self.assertEqual(p.status(out)['stop_reason'], 'pilot_complete')
+
     def test_rpc_credentials_stay_in_memory_and_transport_redacts_echo(self):
         import io
         service_dir = self.root/'.claude-code-router'
@@ -358,6 +442,35 @@ class PipelineTests(unittest.TestCase):
         batch['items'][0]['context_hash']='tampered'
         path.write_text(json.dumps(batch))
         with self.assertRaises(p.InvalidOutput): p.report(out)
+
+    def test_events_recover_incomplete_trailing_record_from_ledger(self):
+        out = self.prepared()
+        p.run(out, pilot_words=1, transport=FakeTransport())
+        path = out/'events.ndjson'
+        original = path.read_bytes()
+        lines = original.splitlines(keepends=True)
+        for suffix in (lines[-1][:10], lines[-1].rstrip(b'\n'), b'{"seq":', b'{"state":"\xe4'):
+            with self.subTest(suffix=suffix):
+                path.write_bytes(b''.join(lines[:-1])+suffix)
+                try:
+                    p.report(out)
+                except (p.PipelineError, UnicodeDecodeError) as error:
+                    self.fail('Incomplete trailing event was not recovered: '+str(error))
+                self.assertEqual(path.read_bytes(), original)
+                p.report(out)
+                self.assertEqual(path.read_bytes(), original, 'Recovery must not duplicate transitions')
+
+    def test_events_reject_corruption_outside_incomplete_tail(self):
+        out = self.prepared()
+        p.run(out, pilot_words=1, transport=FakeTransport())
+        path = out/'events.ndjson'
+        lines = path.read_bytes().splitlines(keepends=True)
+        for corrupted in (b'{bad}\n'+b''.join(lines[1:]), b''.join(lines[:-1])+b'{bad}\n'):
+            with self.subTest(corrupted=corrupted):
+                path.write_bytes(corrupted)
+                with self.assertRaisesRegex(p.PipelineError, 'events_require_reconciliation'):
+                    p.report(out)
+                self.assertEqual(path.read_bytes(), corrupted)
 
     def test_process_lock_blocks_competing_runner(self):
         out = self.prepared()

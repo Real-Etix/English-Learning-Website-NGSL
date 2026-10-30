@@ -214,6 +214,10 @@ def usage_cost(model, usage):
     except (KeyError, TypeError, AttributeError): return None
 
 
+def response_model_matches(expected, actual):
+    return isinstance(actual, str) and (actual == expected or actual.startswith(expected+'-'))
+
+
 class Ledger:
     """Each operation uses its own connection; BEGIN IMMEDIATE serializes reservations."""
     def __init__(self, path, ceiling=None):
@@ -314,11 +318,15 @@ class Ledger:
         with self.transaction() as db:
             row = db.execute('SELECT * FROM requests WHERE id=?',(rid,)).fetchone()
             if row['state'] != 'dispatched': raise PipelineError('request_not_dispatched')
-            spent = row['maximum'] if cost is None else cost
-            db.execute("UPDATE requests SET state='complete',spent=?,reserved=0,usage=?,response_id=?,response_model=? WHERE id=?",
-                       (spent,json.dumps(usage),response_id,response_model,rid))
-            self._transition(db,rid,'complete','usage_missing_conservative' if cost is None else None)
-            if spent > row['maximum']:
+            model_matches = response_model_matches(row['model'], response_model)
+            spent = row['maximum'] if cost is None or not model_matches else cost
+            code = 'response_model_mismatch' if not model_matches else ('usage_missing_conservative' if cost is None else None)
+            db.execute("UPDATE requests SET state='complete',spent=?,reserved=0,usage=?,response_id=?,response_model=?,code=? WHERE id=?",
+                       (spent,json.dumps(usage),response_id,response_model,code,rid))
+            self._transition(db,rid,'complete',code)
+            if not model_matches:
+                db.execute("INSERT OR REPLACE INTO meta VALUES('stop','response_model_mismatch')")
+            elif spent > row['maximum']:
                 db.execute("INSERT OR REPLACE INTO meta VALUES('stop','settlement_over_reservation')")
 
     def invalid(self, rid):
@@ -425,7 +433,7 @@ def validate_output(value, contexts, phase):
         guidance = item.get('guidance') if phase=='draft' else item.get('replacement')
         if guidance and guidance['mistake']:
             mistake = guidance['mistake']
-            if ' '.join(mistake['incorrect'].casefold().split()) == ' '.join(mistake['correction'].casefold().split()):
+            if ' '.join(mistake['incorrect'].split()) == ' '.join(mistake['correction'].split()):
                 raise InvalidOutput('identical_mistake_correction')
     return items
 
@@ -547,13 +555,14 @@ def send_phase(out, ledger, rid, request, contexts, phase, transport, stop):
             raise PipelineError('response_persistence_failed') from None
         usage = raw.get('usage') if isinstance(raw,dict) else None
         actual_model = raw.get('model') if isinstance(raw,dict) else None
-        model_matches = isinstance(actual_model,str) and (actual_model == request['model'] or actual_model.startswith(request['model']+'-'))
+        model_matches = response_model_matches(request['model'], actual_model)
         cost = usage_cost(request['model'],usage) if model_matches else None
         ledger.settle(rid,cost,usage,
                       raw.get('id') if isinstance(raw,dict) else None,
                       raw.get('model') if isinstance(raw,dict) else None)
         if not model_matches:
-            ledger.set_stop('response_model_mismatch'); stop.set()
+            stop.set()
+            return None
         if ledger.totals()['stop_reason']=='settlement_over_reservation': stop.set()
         try:
             items = validate_output(response_content(raw),contexts,phase)
@@ -592,11 +601,17 @@ def recover_batches(out, ledger, contexts):
     lookup = {c['id']:c for c in contexts}
     for row in ledger.rows():
         if row['state']!='complete': continue
+        if not response_model_matches(row['model'], row['response_model']):
+            ledger.set_stop('response_model_mismatch')
+            continue
         target = Path(out)/('drafts' if row['phase']=='draft' else 'reviews')/(row['id']+'.json')
         if target.exists(): continue
         raw_path = Path(out)/'responses'/(row['id']+'.json')
         try:
             raw = json.loads(raw_path.read_text())
+            if not response_model_matches(row['model'], raw.get('model')):
+                ledger.set_stop('response_model_mismatch')
+                continue
             supplied = [lookup[cid] for cid in json.loads(row['contexts'])]
             items = validate_output(response_content(raw),supplied,row['phase'])
             atomic_json(target,dict(request_id=row['id'],prompt_version=VERSION,model=row['model'],
@@ -716,6 +731,8 @@ def _report(out):
         for path in sorted((out/folder).glob('*.json')):
             batch = json.loads(path.read_text())
             row = row_lookup.get(path.stem)
+            # Keep legacy unexpected-model artifacts as evidence, outside usable proposals.
+            if row and not response_model_matches(row['model'], row['response_model']): continue
             phase = 'draft' if folder=='drafts' else 'review'
             if (not row or row['state']!='complete' or row['phase']!=phase
                     or batch.get('request_id')!=path.stem or batch.get('model')!=row['model']
@@ -779,17 +796,28 @@ def _report(out):
     atomic_bytes(out/'REVIEW.md','\n'.join(lines).encode())
     # Append only new sanitized ledger transitions, identified by their durable sequence.
     event_path = out/'events.ndjson'
-    last = 0
+    last, prefix, tail = 0, b'', b''
     if event_path.exists():
-        for line in event_path.read_text().splitlines():
-            try: last = max(last,json.loads(line)['seq'])
-            except (ValueError,KeyError): raise PipelineError('events_require_reconciliation') from None
+        data = event_path.read_bytes()
+        prefix, separator, tail = data.rpartition(b'\n')
+        prefix += separator
+        for line in prefix.splitlines():
+            try:
+                seq = json.loads(line)['seq']
+                if type(seq) is not int or seq <= last: raise ValueError()
+                last = seq
+            except (ValueError,KeyError,TypeError): raise PipelineError('events_require_reconciliation') from None
     with ledger.connect() as db:
         events = [dict(r) for r in db.execute('SELECT * FROM transitions WHERE seq>? ORDER BY seq',(last,))]
-    if events or not event_path.exists():
+    body = b''.join(encoded(event)+b'\n' for event in events)
+    if tail:
+        # A record without its final newline may be a torn append, including torn UTF-8.
+        # Preserve every complete event and atomically replay the tail from SQLite.
+        atomic_bytes(event_path, prefix+body)
+    elif events or not event_path.exists():
         fd = os.open(event_path,os.O_CREAT | os.O_APPEND | os.O_WRONLY,0o600)
         with os.fdopen(fd,'ab') as f:
-            f.write(b''.join(encoded(event)+b'\n' for event in events)); f.flush(); os.fsync(f.fileno())
+            f.write(body); f.flush(); os.fsync(f.fileno())
     return summary
 
 
