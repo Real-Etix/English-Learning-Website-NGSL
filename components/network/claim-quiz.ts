@@ -12,10 +12,20 @@ export function buildClaimQuiz(
 ): ClaimQuizPrompt | null {
   if (!sense.canClaim) return null;
   const common = { lemma, senseId: sense.id };
+  const spellings = [...new Set([display, lemma])]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const wordChar = "[\\p{L}\\p{M}\\p{N}_]";
+  const answerPattern = spellings.length
+    ? new RegExp(`(?<!${wordChar})(?:${spellings.join("|")})(?!${wordChar})`, "giu")
+    : null;
+  const maskAnswers = (text: string) => answerPattern ? text.replace(answerPattern, "———") : text;
+
   const example = sense.example;
-  if (example && display && example.toLowerCase().includes(display.toLowerCase())) {
-    const literal = display.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return { ...common, kind: "type", prompt: "Which word is missing?", sentence: example.replace(new RegExp(literal, "i"), "———"), answer: display };
+  const sentence = example && maskAnswers(example);
+  if (display && sentence && sentence !== example) {
+    return { ...common, kind: "type", prompt: maskAnswers("Which word is missing?"), sentence, answer: display };
   }
   const others = [...new Map(siblings.filter(word => word.lemma !== lemma && word.display.toLowerCase() !== display.toLowerCase())
     .map(word => [word.display.toLowerCase(), word])).values()];
@@ -26,7 +36,7 @@ export function buildClaimQuiz(
     }
     return items;
   };
-  const prompt = `${sense.definition} — which word is it?`;
+  const prompt = maskAnswers(`${sense.definition} — which word is it?`);
   if (others.length < 2) return { ...common, kind: "type", prompt, answer: display };
   const options = shuffle(others).slice(0, 3).map(word => ({ id: word.lemma, text: word.display }));
   options.push({ id: lemma, text: display });

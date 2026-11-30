@@ -2,8 +2,8 @@ import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 
 export type Message = { role: "system" | "user" | "assistant"; content: string };
-export const PRICE_POLICY = "deepseek-flash-2026-10-26";
-export const PRICE_EXPIRES = Date.parse("2026-11-25T00:00:00Z");
+export const PRICE_POLICY = "deepseek-flash-2026-11-30";
+export const PRICE_EXPIRES = Date.parse("2026-12-30T00:00:00Z");
 export const OUTPUT_TOKENS = { chat: 800, grade: 300 } as const;
 export type RuntimePolicy = { cap: number; key: string; secret: string; model: string; endpoint: string };
 
@@ -11,7 +11,7 @@ export function runtimePolicy(env: NodeJS.ProcessEnv, now: Date): RuntimePolicy 
   const cap = Number(env.AI_RUNTIME_DAILY_MICRO_CNY ?? "1000000");
   if (env.AI_RUNTIME_ENABLED !== "true" || env.AI_RUNTIME_PRICE_POLICY !== PRICE_POLICY ||
     (env.VERCEL === "1" && env.VERCEL_ENV !== "production") ||
-    now.getTime() >= PRICE_EXPIRES || now.getTime() < Date.parse("2026-10-26T00:00:00Z") ||
+    now.getTime() >= PRICE_EXPIRES || now.getTime() < Date.parse("2026-11-30T00:00:00Z") ||
     !env.DATABASE_URL || !env.LLM_API_KEY || (env.AI_RUNTIME_HMAC_SECRET?.length ?? 0) < 32 ||
     !Number.isSafeInteger(cap) || cap < 1 || cap > 1_000_000 ||
     !["https://api.deepseek.com/v1", "https://api.deepseek.com"].includes((env.LLM_BASE_URL ?? "").replace(/\/$/, "")) ||

@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { createRuntimeChat } from "./runtime";
 import type { BudgetStore } from "./budget-store";
 
-const env: NodeJS.ProcessEnv = { AI_RUNTIME_ENABLED: "true", AI_RUNTIME_HMAC_SECRET: "test-secret-of-at-least-thirty-two-characters", AI_RUNTIME_PRICE_POLICY: "deepseek-flash-2026-10-26", DATABASE_URL: "unused", LLM_MODEL: "deepseek-v4-flash", LLM_API_KEY: "never-print-this", LLM_BASE_URL: "https://api.deepseek.com/v1", NODE_ENV: "test" };
+const env: NodeJS.ProcessEnv = { AI_RUNTIME_ENABLED: "true", AI_RUNTIME_HMAC_SECRET: "test-secret-of-at-least-thirty-two-characters", AI_RUNTIME_PRICE_POLICY: "deepseek-flash-2026-11-30", DATABASE_URL: "unused", LLM_MODEL: "deepseek-v4-flash", LLM_API_KEY: "never-print-this", LLM_BASE_URL: "https://api.deepseek.com/v1", NODE_ENV: "test" };
 const req = new Request("http://localhost/api/chat");
 const messages = [{ role: "user" as const, content: "Hello" }];
 function setup() {
   const store: BudgetStore = { reserve: vi.fn().mockResolvedValue({ ok: true }), settle: vi.fn().mockResolvedValue(undefined) };
   const fetcher = vi.fn().mockResolvedValue(Response.json({ choices: [{ message: { content: "Hello there" } }], usage: { prompt_tokens: 100, completion_tokens: 10 } }));
-  const chat = createRuntimeChat({ store, fetcher, env, now: () => new Date("2026-10-26T15:59:59Z") });
+  const chat = createRuntimeChat({ store, fetcher, env, now: () => new Date("2026-11-30T15:59:59Z") });
   return { store, fetcher, chat };
 }
 describe("guarded runtime AI", () => {

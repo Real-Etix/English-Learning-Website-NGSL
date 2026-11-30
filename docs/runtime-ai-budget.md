@@ -27,7 +27,7 @@ the exact deployment commit and the verification markers described below.
    | `LLM_MODEL` | `deepseek-v4-flash` or `deepseek-flash` |
    | `AI_RUNTIME_DAILY_MICRO_CNY` | `1000000` (¥1); lower values are allowed |
    | `AI_RUNTIME_HMAC_SECRET` | A separate random secret of at least 32 characters |
-   | `AI_RUNTIME_PRICE_POLICY` | `deepseek-flash-2026-10-26` |
+   | `AI_RUNTIME_PRICE_POLICY` | `deepseek-flash-2026-11-30` |
    | `AI_RUNTIME_ENABLED` | `true` only after setup is verified |
 
    Generate a fresh HMAC secret using a password manager or `openssl rand -hex 32`;
@@ -91,11 +91,13 @@ estimate is not a provider-enforced monetary guarantee.
 
 ## Pricing review and kill switch
 
-Rates were checked on 2026-10-26 and the code policy expires at
-**2026-11-25 00:00 UTC**. Before that date, recheck the official prices/model alias,
-update the policy identifier, rates and expiry in `lib/ai/policy.ts`, update tests
-and documentation, then deploy and set the matching policy identifier. Expiry is
-not a user-controlled environment override.
+The 2026-11-30 pricing review confirmed peak rates of ¥2 per million input tokens
+and ¥8 per million output tokens. Policy `deepseek-flash-2026-11-30` is valid from
+**2026-11-30 00:00 UTC** and expires at **2026-12-30 00:00 UTC**.
+Production activation requires a deployment containing the renewed policy with
+`AI_RUNTIME_PRICE_POLICY` set to the matching identifier. Before expiry, recheck
+the official prices and model alias. Update the policy identifier, validity dates,
+tests and documentation, and update the rates if pricing has changed.
 
 To stop spending, set `AI_RUNTIME_ENABLED=false` and apply the deployment/settings
 change. Already-dispatched calls may finish; their reservations remain. Leave the

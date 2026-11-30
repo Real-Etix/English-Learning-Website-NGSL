@@ -3,7 +3,7 @@ import { activationAllowed, applyBudgetSchema } from "./activate-runtime-ai-budg
 import { readFileSync } from "node:fs";
 
 const sha = "a".repeat(40);
-const now = new Date("2026-10-26T10:00:00Z");
+const now = new Date("2026-11-30T10:00:00Z");
 const env: NodeJS.ProcessEnv = {
   NODE_ENV: "production",
   VERCEL: "1", VERCEL_ENV: "production", VERCEL_GIT_COMMIT_SHA: sha,
@@ -13,7 +13,7 @@ const env: NodeJS.ProcessEnv = {
   DATABASE_URL: "postgresql://test:dummy@ep-test.neon.tech/test?sslmode=require",
   LLM_API_KEY: "test-key", LLM_BASE_URL: "https://api.deepseek.com/v1", LLM_MODEL: "deepseek-v4-flash",
   AI_RUNTIME_ENABLED: "true", AI_RUNTIME_DAILY_MICRO_CNY: "1000000",
-  AI_RUNTIME_PRICE_POLICY: "deepseek-flash-2026-10-26", AI_RUNTIME_HMAC_SECRET: "x".repeat(64),
+  AI_RUNTIME_PRICE_POLICY: "deepseek-flash-2026-11-30", AI_RUNTIME_HMAC_SECRET: "x".repeat(64),
 };
 const sql = readFileSync("prisma/runtime-ai-budget.sql", "utf8");
 
@@ -38,7 +38,7 @@ describe("one-off production activation boundary", () => {
   });
   it("rejects unpinned and expired activation", () => {
     expect(() => activationAllowed(env, "latest", now)).toThrow();
-    expect(() => activationAllowed(env, sha, new Date("2026-11-25T00:00:00Z"))).toThrow();
+    expect(() => activationAllowed(env, sha, new Date("2026-12-30T00:00:00Z"))).toThrow();
   });
 });
 

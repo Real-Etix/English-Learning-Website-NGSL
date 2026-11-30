@@ -6,6 +6,57 @@ describe("buildClaimQuiz", () => {
   it("uses a meaning question without an example and with no resident neighbours", () => {
     expect(buildClaimQuiz("metre", "metre", sense, [], () => .5)).toMatchObject({ kind: "type", answer: "metre", prompt: expect.stringContaining("unit of length") });
   });
+  it("masks the answer in a meaning clue without editing the original sense", () => {
+    const definition = "a chromatid is one strand of a duplicated chromosome";
+    const sourcedSense = Object.freeze({ ...sense, definition });
+    const quiz = buildClaimQuiz("chromatid", "chromatid", sourcedSense, [], () => .5);
+
+    expect(quiz).toMatchObject({
+      kind: "type",
+      answer: "chromatid",
+      prompt: "a ——— is one strand of a duplicated chromosome — which word is it?",
+    });
+    expect(sourcedSense.definition).toBe(definition);
+  });
+  it("masks both display and lemma in a multiple-choice meaning clue", () => {
+    const quiz = buildClaimQuiz("color", "colour", { ...sense, definition: "Colour or color is a visual property." }, [
+      { lemma: "shape", display: "shape" }, { lemma: "sound", display: "sound" },
+    ], () => .5);
+
+    expect(quiz).toMatchObject({
+      kind: "word",
+      answer: "color",
+      prompt: "——— or ——— is a visual property. — which word is it?",
+      options: expect.arrayContaining([{ id: "color", text: "colour" }]),
+    });
+  });
+  it("gaps all standalone occurrences in an example and preserves longer words", () => {
+    const example = "The actor will act, then act again.";
+    const sourcedSense = Object.freeze({ ...sense, example });
+    expect(buildClaimQuiz("act", "act", sourcedSense, [], () => .5)).toMatchObject({
+      kind: "type",
+      sentence: "The actor will ———, then ——— again.",
+      answer: "act",
+    });
+    expect(sourcedSense.example).toBe(example);
+  });
+  it("uses a meaning clue when the example only contains a substring match", () => {
+    const quiz = buildClaimQuiz("act", "act", { ...sense, example: "The actor left." }, [], () => .5);
+    expect(quiz?.prompt).toBe("a unit of length — which word is it?");
+    expect(quiz?.sentence).toBeUndefined();
+  });
+  it("matches case-insensitively and respects Unicode letter and number boundaries", () => {
+    const quiz = buildClaimQuiz("act", "act", { ...sense, example: "αact, actβ, act٢, ٢act, then ACT." }, [], () => .5);
+    expect(quiz?.sentence).toBe("αact, actβ, act٢, ٢act, then ———.");
+  });
+  it("masks the lemma when only that spelling is present in an example", () => {
+    const quiz = buildClaimQuiz("color", "colour", { ...sense, example: "The color faded." }, [], () => .5);
+    expect(quiz).toMatchObject({ kind: "type", sentence: "The ——— faded.", answer: "colour" });
+  });
+  it("masks an answer that occurs in the quiz instruction", () => {
+    const quiz = buildClaimQuiz("word", "word", { ...sense, example: "Write a word here." }, [], () => .5);
+    expect(quiz?.prompt).toBe("Which ——— is missing?");
+  });
   it("uses distinct word choices when at least two distractors exist", () => {
     const quiz = buildClaimQuiz("metre", "metre", sense, [{ lemma: "time", display: "time" }, { lemma: "mass", display: "mass" }, { lemma: "mass", display: "mass" }], () => .5);
     expect(quiz?.kind).toBe("word");
