@@ -27,6 +27,17 @@ const page: LegacyWordPage = {
 const learningProfile = () => buildWordLearningProfile(toCanonicalRecord(page), null);
 
 describe("resolveWordLearningProfile", () => {
+  it("accepts explicitly illustrative examples but rejects unlabelled or malformed sense guidance", () => {
+    const profile = learningProfile();
+    const pattern = { pattern: "drop anchor", explanation: "Lower the anchor.", sources: [{ sourceId: "curated", label: "Manual curation", externalId: null, url: null, retrievedAt: null, contentHash: null }], examples: [{ text: "The crew dropped anchor.", sources: [], illustrative: true }] };
+    profile.usagePatterns = [pattern];
+    profile.senses[0].guidance = { usagePatterns: [pattern], collocations: [], commonMistakes: [] };
+    expect(isWordLearningProfile(profile)).toBe(true);
+    pattern.examples[0].illustrative = false;
+    expect(isWordLearningProfile(profile)).toBe(false);
+    pattern.examples[0].illustrative = true;
+    expect(isWordLearningProfile({ ...profile, senses: [{ ...profile.senses[0], guidance: { usagePatterns: [null] } }] })).toBe(false);
+  });
   it("derives a learning profile from a compatible raw word response", () => {
     const profile = resolveWordLearningProfile({
       page,

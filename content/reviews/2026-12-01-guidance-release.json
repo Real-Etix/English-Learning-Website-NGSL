@@ -1,0 +1,1649 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-12-01",
+  "reviewer": "Codex source-backed editorial review; not a human sign-off",
+  "baselineCommit": "33e9e5601e16c03a1bd4e77402b733c1b895440c",
+  "scope": {
+    "totalCards": 3517,
+    "reviewedSenses": 25,
+    "publishedSenses": 17,
+    "heldSenses": 8,
+    "notEditoriallyReviewed": 3492,
+    "audioPublished": 0,
+    "practiceQuestionsPublished": 0
+  },
+  "method": "Independently compare the exact POS and definition, each proposed construction, collocation and correction with cached dictionary excerpts or complete same-sense corpus sentences. Edit explanatory wording conservatively. Illustrative examples are AI-origin text checked for grammar, naturalness and sense fit; they are not factual evidence. Missing corpus matches are not negative evidence. Only the approved fields below are released.",
+  "inputs": {
+    "outputs/credit-improvements/2026-11-30/evidence/pilot-adjudicated.json": "27c25081985ee8dba14762803ef5db8a18b2c3662996717334aee2e8cce52a47",
+    "outputs/credit-improvements/2026-11-30/scale-up/learning-cards.ndjson": "c958495e736d368984d30f2dd55446e55ddd1f9474f8e046b8d25e3dffd9da5d",
+    "outputs/openai-guidance/2026-10-30/proposals.ndjson": "7396fc6e684e3b0c62cc64084b052b26e8bbf4266272f9eff2174a7858319a71"
+  },
+  "dictionaryReferences": [
+    {
+      "source_id": "contribute",
+      "url": "https://dictionary.cambridge.org/dictionary/english/contribute",
+      "title": "CONTRIBUTE | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:02.088348+00:00",
+      "excerpt_sha256": "af2feecb42e81f83dae050985931cda8ec79990ac8bf76f95d2e6b7a71d1bef0",
+      "page_sha256": "dd05b5541aaf84592993a99edb71e6de1cb4f04f52c8a47b33089c61f3ed7f96",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "transport",
+      "url": "https://dictionary.cambridge.org/dictionary/english/transport",
+      "title": "TRANSPORT | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:03.835565+00:00",
+      "excerpt_sha256": "3147a257f3d6f954a2391537882cec6b01a53726274393e3480469edb3789265",
+      "page_sha256": "a814082755092fc0501d1a1228d96e735d548b8040cf1c1eb9db671dfd5a77d3",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "mass",
+      "url": "https://dictionary.cambridge.org/dictionary/english/mass",
+      "title": "MASS | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:07.091554+00:00",
+      "excerpt_sha256": "6f9df166d342008d02d213a7029ec6de545aae55366a098013bcba48332e63ef",
+      "page_sha256": "6da3ae1f88333ade446ff42c27dc1eadc4c2f2407dae4c19c9d40ef1801c0824",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "senior",
+      "url": "https://dictionary.cambridge.org/dictionary/english/senior",
+      "title": "SENIOR | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:09.401372+00:00",
+      "excerpt_sha256": "db844768ad2a0b18fbb23e37ba767f90737e14d0ca1829f40053b9f3571fb5b4",
+      "page_sha256": "a2685b543ec7db1bce05cc60f3083c23d2a744d7924827147dfc2049c2c65427",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "photo",
+      "url": "https://dictionary.cambridge.org/dictionary/english/photo",
+      "title": "PHOTO | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:10.897893+00:00",
+      "excerpt_sha256": "4b287e7c2d521237f7f8aaacfd21b68b74792b8690002bf5f05121efe71db0eb",
+      "page_sha256": "0c246d38063018ad8d69fea065211b8871f46b4d1cc73bd098ce8ae5dcd4f218",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "email",
+      "url": "https://dictionary.cambridge.org/dictionary/english/email",
+      "title": "EMAIL | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:12.315986+00:00",
+      "excerpt_sha256": "4bbffed5f87d57b0996c4447356e7f778f6345d8b75e6dc0363878a9decf8ab7",
+      "page_sha256": "a10ace00151dc2fb84a4be8a82d7c30c1f8ca317c5f8e5ffff386ea3f1ad537a",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "would",
+      "url": "https://dictionary.cambridge.org/dictionary/english/would",
+      "title": "WOULD | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:13.904436+00:00",
+      "excerpt_sha256": "4fba540ffe590c9818c23c5738d9515aa9b8ab43ea9a692497bff8179abaac8c",
+      "page_sha256": "5817bbd93287b8d7637c4d9eda0d87c8a5cab9760231843dd501919b0f2c97f8",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "perhaps",
+      "url": "https://dictionary.cambridge.org/dictionary/english/perhaps",
+      "title": "PERHAPS | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:15.275079+00:00",
+      "excerpt_sha256": "7abd5d66dadd675426c1c0d873ff6a00b9f032adc5ac40dcc7d600326ab5ea9b",
+      "page_sha256": "b25f2bb10da3680fdb1420864ac52e28e49c04bebeb347a46ab0e796f3382551",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "die",
+      "url": "https://dictionary.cambridge.org/dictionary/english/die",
+      "title": "DIE | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:16.906873+00:00",
+      "excerpt_sha256": "ca83dad986f67d8d9ab6cb7b083031583a4c6041fd5200045854ec1ac20738f2",
+      "page_sha256": "61da2af3c7dd72b598983e45430f102e287f24757a6bae8ee77c5d4527339878",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "introduction",
+      "url": "https://dictionary.cambridge.org/dictionary/english/introduction",
+      "title": "INTRODUCTION | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:20.079312+00:00",
+      "excerpt_sha256": "f09dc8e00db7c68c598ab33932f0ac07686c34ef1e5d1e53c61c736d8c86b9a2",
+      "page_sha256": "a9033851be0231f42f2ed0b8bbcdfb210238ae83e53501e506c13daae9f38904",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "adopt",
+      "url": "https://dictionary.cambridge.org/dictionary/english/adopt",
+      "title": "ADOPT | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:21.661796+00:00",
+      "excerpt_sha256": "64eaa8153c4ab7ccf410a8fea3f3cd232fc9978b72fdf2d69e2d7d8dca21b970",
+      "page_sha256": "15e691414583cfa41e1d79f05e2f65d881f67ed03a04edfd511ecd5b37aa20f1",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "adapt",
+      "url": "https://dictionary.cambridge.org/dictionary/english/adapt",
+      "title": "ADAPT | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:39.969534+00:00",
+      "excerpt_sha256": "e721d31cc2f341ec3263cb46b6d005128b8f97ab675b73de5eef41f747004efd",
+      "page_sha256": "6d4915f15dbcd0c242a1ce4bc6ec5e0580ac9e4408eca5b27ca40acc3f954b30",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "procedure",
+      "url": "https://dictionary.cambridge.org/dictionary/english/procedure",
+      "title": "PROCEDURE | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:24.817684+00:00",
+      "excerpt_sha256": "2f93c98e9276349eb080b1712afe8e47b3308a317f70f9eebd57fdb23e328dce",
+      "page_sha256": "d454ca533a9dacfa4d6b052f605d4bc4ac16644060be34bcf4e5b57597ec0736",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "require",
+      "url": "https://dictionary.cambridge.org/dictionary/english/require",
+      "title": "REQUIRE | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:26.142018+00:00",
+      "excerpt_sha256": "5ab4db6ca596cdc99902996dad75b4ef25d5698b219ea840eaa9a71d471d1d03",
+      "page_sha256": "6a8e0e6d0bc17b26a7297baedfda817d0b432341aec9e8d2a70f46b4d54ea96b",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "want",
+      "url": "https://dictionary.cambridge.org/dictionary/english/want",
+      "title": "WANT | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:27.595515+00:00",
+      "excerpt_sha256": "a39d95aeabe85532b623ff0e35b0e36da732dee267a70cb4315605b98075ef62",
+      "page_sha256": "00a1b19bea9c862a440c369189cbde4d81620f6da700a7627d01c2eafb90a72b",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "month",
+      "url": "https://dictionary.cambridge.org/dictionary/english/month",
+      "title": "MONTH | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:29.012862+00:00",
+      "excerpt_sha256": "24f8c2d566a48e6c3fbf7c612481c333626ee506f5542c85a925a3bd01370221",
+      "page_sha256": "0fd75648ad373ce5da1ed2f4ba0f40720112e68e6b46016ec9b61638765d0873",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "turn",
+      "url": "https://dictionary.cambridge.org/dictionary/english/turn",
+      "title": "TURN | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:31.081874+00:00",
+      "excerpt_sha256": "0a944ccde8d6af2e63a1775c74975f04a45f738078e8780052eb712b3db44645",
+      "page_sha256": "2366202da3cf8b98bd669e1437fa59a76614ecd11977bc4a2ec6ea16f6f9dde8",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "science",
+      "url": "https://dictionary.cambridge.org/dictionary/english/science",
+      "title": "SCIENCE | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:32.484899+00:00",
+      "excerpt_sha256": "ce5ef427167c97a48aa5e898a1c9c99d8a4cc4d59725250520511dcf2b9592d4",
+      "page_sha256": "598830de4c0202c6aa6063ea7da2b9fabe4f25c172a8f4f73449a34785bad786",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "search",
+      "url": "https://dictionary.cambridge.org/dictionary/english/search",
+      "title": "SEARCH | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:33.953530+00:00",
+      "excerpt_sha256": "3da032733277cd6c99df62c07c15f43ef52835f9376d9400076553896882c47c",
+      "page_sha256": "cd7a6599a7b1a4138572b9ef174eb8fc469010d1b224a04a643e2945505a9cfa",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "fast",
+      "url": "https://dictionary.cambridge.org/dictionary/english/fast",
+      "title": "FAST | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:35.432966+00:00",
+      "excerpt_sha256": "dbddce3b845bb626a164cb5811d8706570671c259e6b8ff1d967b3cce4e2b14f",
+      "page_sha256": "8b259256405071826246b829d5120b9822facbf16ec1dd5e99ebcf2788d8fe8f",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "act",
+      "url": "https://dictionary.cambridge.org/dictionary/english/act",
+      "title": "ACT | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:36.945708+00:00",
+      "excerpt_sha256": "1d08c001f24a64e9f38885ace0f726da58a24ca11cfaae778886b31dbaad67ad",
+      "page_sha256": "d862c315d88666a5545bab2a03b0bd5dc2b172c2b3b98b6e7604475aa82b10ef",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "happy",
+      "url": "https://dictionary.cambridge.org/dictionary/english/happy",
+      "title": "HAPPY | English meaning - Cambridge Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:20:38.697463+00:00",
+      "excerpt_sha256": "4622e2e02bc3d48be1a92a8fc2bf2ac57e8174b08a5c1fbdb32a9b6034c514f6",
+      "page_sha256": "582c4b07374dfb5fa0d6c839cd3c8350a5bdf9d98c8a352a9f29e4ce3564d799",
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "somewhere",
+      "url": "https://www.merriam-webster.com/dictionary/somewhere",
+      "title": "SOMEWHERE Definition & Meaning - Merriam-Webster",
+      "retrieved_at_utc": "2026-11-30T06:23:04.786547+00:00",
+      "excerpt_sha256": "0d351654f309c595174104cf2e1f735957a2e154f69ca9a792c9432a62a464bb",
+      "page_sha256": null,
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "somebody",
+      "url": "https://www.merriam-webster.com/dictionary/somebody",
+      "title": "SOMEBODY Definition & Meaning - Merriam-Webster",
+      "retrieved_at_utc": "2026-11-30T06:23:04.786547+00:00",
+      "excerpt_sha256": "aac5babc4d95f2b09edb2f5d7f435e656ba04cc523234b4ad8ee7ee2a363b89d",
+      "page_sha256": null,
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "confirm",
+      "url": "https://www.collinsdictionary.com/dictionary/english/confirm",
+      "title": "CONFIRM definition and meaning | Collins English Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:23:04.786547+00:00",
+      "excerpt_sha256": "69e2b72c39cb2fe3cc6d88d0d4639e360d6e2ab887daae8f2bb53f97e5b05735",
+      "page_sha256": null,
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    },
+    {
+      "source_id": "road",
+      "url": "https://www.collinsdictionary.com/dictionary/english/road",
+      "title": "ROAD definition and meaning | Collins English Dictionary",
+      "retrieved_at_utc": "2026-11-30T06:23:04.786547+00:00",
+      "excerpt_sha256": "65b9f3c061c93caf7eb410ee8df5da1251334e2d900e5183d32014861b8f4094",
+      "page_sha256": null,
+      "reuse_note": "Publisher excerpt for internal evidence review. Link and paraphrase before considering publication."
+    }
+  ],
+  "corpus": {
+    "source": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2",
+    "license": "CC0 1.0",
+    "retrieved": "2026-11-30T06:25:55.173752+00:00",
+    "sha256": "c2e2edd063a31cbbc8e416a4858225e934bbb0afff485031821e59f230ccf1ca",
+    "sentences": 41515,
+    "proposals": 1303,
+    "eligible_fields": 1843,
+    "matched_fields": 412,
+    "matched_proposals": 353,
+    "method": "Case-insensitive word sequence candidates with literal headword. Requires same-sense review. No match has no negative evidentiary value."
+  },
+  "additionalCheck": {
+    "url": "https://www.collinsdictionary.com/dictionary/english/confirm",
+    "result": "American transitive sense 4 explicitly covers strengthening and illustrates determination; sense 5 covers strengthening a person in resolution. Confirms the cached evidence. No publisher sentence copied into the release.",
+    "retrievedOn": "2026-12-01",
+    "timezone": "Asia/Shanghai"
+  },
+  "records": [
+    {
+      "lemma": "confirm",
+      "senseId": "source-112e744991546a935a55",
+      "partOfSpeech": "verb",
+      "definition": "make more firm",
+      "proposalId": "5d02a8cae431453ece87983db26fbfba51d908ab2f619ada90accb019fd6db90",
+      "contextHash": "6b830c1dd8619efa54549ba5048858c9a97c1d688474e41689c4e00d4ed20d85",
+      "originalRecordHash": "b4c0ac146790dbce22efcbcfc86fe0d25dd1687a14f0bf265f7c9ad8c6890ebe",
+      "decision": "publish_partial",
+      "reason": "Removed the false correction of confirmed her resolve and substitute patterns that did not contain confirm. Narrowed the retained illustration to the independently attested determination object.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "confirm someone's determination",
+            "explanation": "Here, confirm means to make a determination stronger. The person is more firmly resolved to act.",
+            "examples": [
+              {
+                "text": "Their encouragement confirmed her determination to finish the course.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "5d02a8cae431453ece87983db26fbfba51d908ab2f619ada90accb019fd6db90",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "6b830c1dd8619efa54549ba5048858c9a97c1d688474e41689c4e00d4ed20d85",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "collins",
+                "externalId": "confirm",
+                "url": "https://www.collinsdictionary.com/dictionary/english/confirm",
+                "retrievedAt": "2026-11-30T06:23:04.786547Z",
+                "contentHash": "sha256:69e2b72c39cb2fe3cc6d88d0d4639e360d6e2ab887daae8f2bb53f97e5b05735",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "CONFIRM definition and meaning | Collins English Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "contribute",
+      "senseId": "wiktionary:efbdcf6575cdc1695d1ebc9e",
+      "partOfSpeech": "verb",
+      "definition": "If you contribute something, you make it available to other people.",
+      "proposalId": "0d60a8f2de0b8e28ef2c2757c633c2060f38edf65dbbdb90745119f9a3c993a9",
+      "contextHash": "b4a65d5053dea791b23cd7cd89cb13bad291cecce0eaab454ab00f472b5c2d4e",
+      "originalRecordHash": "2bcc302b5aa484d6efafb1c7b621f2c884a227084e2b33a11c8c7d8bc871cb66",
+      "decision": "publish_partial",
+      "reason": "No claim that for is generally wrong; it can express intended use. No corpus sentence is presented as an attestation of the invented recipe example.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "contribute something to something",
+            "explanation": "To contribute something is to give or share it for others to use. Name what is shared after contribute; to can introduce its destination.",
+            "examples": [
+              {
+                "text": "Leila contributed a recipe to our class cookbook.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "0d60a8f2de0b8e28ef2c2757c633c2060f38edf65dbbdb90745119f9a3c993a9",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "b4a65d5053dea791b23cd7cd89cb13bad291cecce0eaab454ab00f472b5c2d4e",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "contribute",
+                "url": "https://dictionary.cambridge.org/dictionary/english/contribute",
+                "retrievedAt": "2026-11-30T06:20:02.088348Z",
+                "contentHash": "sha256:af2feecb42e81f83dae050985931cda8ec79990ac8bf76f95d2e6b7a71d1bef0",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "CONTRIBUTE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [
+          {
+            "phrase": "contribute ideas",
+            "explanation": "Share ideas with other people.",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "contribute",
+                "url": "https://dictionary.cambridge.org/dictionary/english/contribute",
+                "retrievedAt": "2026-11-30T06:20:02.088348Z",
+                "contentHash": "sha256:af2feecb42e81f83dae050985931cda8ec79990ac8bf76f95d2e6b7a71d1bef0",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "CONTRIBUTE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "transport",
+      "senseId": "source-76e0abd6c8d41af6be28",
+      "partOfSpeech": "noun",
+      "definition": "something that serves as a means of transportation  ",
+      "proposalId": "2084d32a25b186f22b990ac3e13a6653fd180712d8c2752b928c2c4650c2f267",
+      "contextHash": "0375af44ba632f39e55c6a618cd7c31152b241bd665617a201c9e871970fee6d",
+      "originalRecordHash": "6b9326e0838f3dd4f3d9d024f0c320adbc0659ff17bd45c48d8ea6ca80774f4c",
+      "decision": "publish_partial",
+      "reason": "Removed the earlier correction because it changed the message instead of isolating a grammatical error. Replaced the generic transport illustration with an original example that actually uses a means of transport.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "a means of transport",
+            "explanation": "Transport can name something used to move people or goods. A bus or van can be a means of transport.",
+            "examples": [
+              {
+                "text": "For the island's residents, the ferry is a useful means of transport.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "2084d32a25b186f22b990ac3e13a6653fd180712d8c2752b928c2c4650c2f267",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "0375af44ba632f39e55c6a618cd7c31152b241bd665617a201c9e871970fee6d",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "transport",
+                "url": "https://dictionary.cambridge.org/dictionary/english/transport",
+                "retrievedAt": "2026-11-30T06:20:03.835565Z",
+                "contentHash": "sha256:3147a257f3d6f954a2391537882cec6b01a53726274393e3480469edb3789265",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "TRANSPORT | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [
+          {
+            "phrase": "public transport",
+            "explanation": "Transport services such as buses and trains that members of the public can use.",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "transport",
+                "url": "https://dictionary.cambridge.org/dictionary/english/transport",
+                "retrievedAt": "2026-11-30T06:20:03.835565Z",
+                "contentHash": "sha256:3147a257f3d6f954a2391537882cec6b01a53726274393e3480469edb3789265",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "TRANSPORT | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "road",
+      "senseId": "source-2afcad7150062a5f2bc5",
+      "partOfSpeech": "noun",
+      "definition": "a way or means to achieve something",
+      "proposalId": "791c6b59fe00677e9e2af97eeabd9da69f019bcdd5772217019408bccee6301f",
+      "contextHash": "3f3b9b0d8fddd5c34f5136b2d194182e8660f087bb1c3916d153c49c6ce25dca",
+      "originalRecordHash": "b1b6b165d9d814995e230369f738085d0a16b38f783223c2fd57b4e2e38d9800",
+      "decision": "publish_partial",
+      "reason": "Omitted unverified extra constructions and the blanket correction of for.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "the road to + result",
+            "explanation": "In this figurative use, a road is a way of reaching a result. The result follows to.",
+            "examples": [
+              {
+                "text": "For Maya, winning a televised singing contest was the road to fame.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "791c6b59fe00677e9e2af97eeabd9da69f019bcdd5772217019408bccee6301f",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "3f3b9b0d8fddd5c34f5136b2d194182e8660f087bb1c3916d153c49c6ce25dca",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "collins",
+                "externalId": "road",
+                "url": "https://www.collinsdictionary.com/dictionary/english/road",
+                "retrievedAt": "2026-11-30T06:23:04.786547Z",
+                "contentHash": "sha256:65b9f3c061c93caf7eb410ee8df5da1251334e2d900e5183d32014861b8f4094",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "ROAD definition and meaning | Collins English Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [
+          {
+            "phrase": "the road to recovery",
+            "explanation": "The process of getting better.",
+            "sources": [
+              {
+                "sourceId": "collins",
+                "externalId": "road",
+                "url": "https://www.collinsdictionary.com/dictionary/english/road",
+                "retrievedAt": "2026-11-30T06:23:04.786547Z",
+                "contentHash": "sha256:65b9f3c061c93caf7eb410ee8df5da1251334e2d900e5183d32014861b8f4094",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "ROAD definition and meaning | Collins English Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "mass",
+      "senseId": "source-cf83b06c2b152c157b14",
+      "partOfSpeech": "noun",
+      "definition": "a body of matter without definite shape",
+      "proposalId": "e201ebc41bb07a226de71156b7cf349f51168dbc508dd9f4be14070921399117",
+      "contextHash": "df267283ca76eafa7d6a4f1aab1f674ad916e11bce8c879bcd8a936504f6c89f",
+      "originalRecordHash": "c9b88bc8db8a80effc62837fa8d6d4c279a4b7ff5c21542a52b851c2c9722dfd",
+      "decision": "publish_partial",
+      "reason": "Omitted form/cool into a mass, a solid mass and the questionable breaking-rock illustration. These omissions do not declare the expressions wrong.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "a mass of + material",
+            "explanation": "A mass is a lump or body of material with no clear shape. Use “a mass of” to say what it is made of, as in “a mass of ice.”",
+            "examples": [
+              {
+                "text": "A sticky mass of dough clung to the spoon.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "e201ebc41bb07a226de71156b7cf349f51168dbc508dd9f4be14070921399117",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "df267283ca76eafa7d6a4f1aab1f674ad916e11bce8c879bcd8a936504f6c89f",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "mass",
+                "url": "https://dictionary.cambridge.org/dictionary/english/mass",
+                "retrievedAt": "2026-11-30T06:20:07.091554Z",
+                "contentHash": "sha256:6f9df166d342008d02d213a7029ec6de545aae55366a098013bcba48332e63ef",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "MASS | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "senior",
+      "senseId": "legacy-b40cc9838a727993ca50",
+      "partOfSpeech": "adjective",
+      "definition": "older",
+      "proposalId": "701d31681961e1f029790453b548f62d3e37fae3faef2ee3b8d4f9cd8bc38697",
+      "contextHash": "134ad1d0463a2bfec0c23c363e8bc323a7a70492eee78bdcea350c0508f4e483",
+      "originalRecordHash": "2617a7ee1d36982c6b557c7ac98990fe9d5419d076ed41304d6e70ac551cc2c7",
+      "decision": "publish_partial",
+      "reason": "Published only the age-related phrase. Rank examples and unsupported comparison rules are omitted. The corpus uses the phrase playfully of an aged cat; no claim about bus-pass eligibility is published.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [
+          {
+            "phrase": "senior citizen",
+            "explanation": "A senior citizen is an older person. Here, senior describes age, not rank.",
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "12496410",
+                "url": "https://tatoeba.org/en/sentences/show/12496410",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:4fe702ba8ce2e5a4fce8b7e43164e7e687bf309c938f0de49c72d8d759356345",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "photo",
+      "senseId": "source-b9d6a89f0a48659efe25",
+      "partOfSpeech": "noun",
+      "definition": "a representation of a person or scene in the form of a print or transparent slide or in digital format  ",
+      "proposalId": "fdd852a7266517264634b8fd072ce3992de426d7fcc94fb5b26c9bda33c1d733",
+      "contextHash": "1b16674a551c9bbf35aa473bef684ea8809b8dffd02854a55f571bce12aea833",
+      "originalRecordHash": "46bcf6e98b73136d5a464088c20254717802dd242f482c23a4d0cf7cf7797617",
+      "decision": "publish_partial",
+      "reason": "No blanket error claim about make a photo. The AI examples illustrate the image sense; they are not dictionary quotations.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "a photo of + person or scene",
+            "explanation": "A photo of someone shows that person. Of introduces the subject of the image.",
+            "examples": [
+              {
+                "text": "I keep a photo of my family on my desk.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "fdd852a7266517264634b8fd072ce3992de426d7fcc94fb5b26c9bda33c1d733",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "1b16674a551c9bbf35aa473bef684ea8809b8dffd02854a55f571bce12aea833",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "photo",
+                "url": "https://dictionary.cambridge.org/dictionary/english/photo",
+                "retrievedAt": "2026-11-30T06:20:10.897893Z",
+                "contentHash": "sha256:4b287e7c2d521237f7f8aaacfd21b68b74792b8690002bf5f05121efe71db0eb",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "PHOTO | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "pattern": "in the photo",
+            "explanation": "Use in the photo to describe what can be seen in the image.",
+            "examples": [
+              {
+                "text": "In the photo of our class, I’m the one by the window.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "fdd852a7266517264634b8fd072ce3992de426d7fcc94fb5b26c9bda33c1d733",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "1b16674a551c9bbf35aa473bef684ea8809b8dffd02854a55f571bce12aea833",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "10841813",
+                "url": "https://tatoeba.org/en/sentences/show/10841813",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:298abaf9722ad3132acec7059683b6fdb8f44dea68140095767f8ae1f5988be0",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              },
+              {
+                "sourceId": "tatoeba",
+                "externalId": "10646828",
+                "url": "https://tatoeba.org/en/sentences/show/10646828",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:67bce3788404a1b1b767e2b850529b9b8f677aa3308e54d4e6277af0cdabebe7",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [
+          {
+            "phrase": "take a photo",
+            "explanation": "Create a photograph with a camera. This phrase does not make other expressions, such as make a photo, universally incorrect.",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "photo",
+                "url": "https://dictionary.cambridge.org/dictionary/english/photo",
+                "retrievedAt": "2026-11-30T06:20:10.897893Z",
+                "contentHash": "sha256:4b287e7c2d521237f7f8aaacfd21b68b74792b8690002bf5f05121efe71db0eb",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "PHOTO | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "email",
+      "senseId": "source-71325d1e56b97c4513dd",
+      "partOfSpeech": "noun",
+      "definition": "(computer science) a system of world-wide electronic communication in which a computer user can compose a message at one terminal that can be regenerated at the recipient's terminal when the recipient logs in",
+      "proposalId": "9d6e9dbd46a9170fcb83dfc9086dfb04ba7c5c36d4cc663919ebccf2463ae588",
+      "contextHash": "d426b593227dfabe7136f4e1354b5c3172a189dda8b9f539811f17b13d438e41",
+      "originalRecordHash": "682b81965e1e6e7b8ea9278b338ca7a3523e0aeb8b9a627e7768e4256b95c59d",
+      "decision": "publish_partial",
+      "reason": "Retained by email from the dictionary and via email from the corpus. No blanket prohibition on by an email in contexts about one message.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "by email",
+            "explanation": "By email names the means of communication. In this phrase, email has no article; an email can instead mean one message.",
+            "examples": [
+              {
+                "text": "We communicate by email.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "9d6e9dbd46a9170fcb83dfc9086dfb04ba7c5c36d4cc663919ebccf2463ae588",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "d426b593227dfabe7136f4e1354b5c3172a189dda8b9f539811f17b13d438e41",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "email",
+                "url": "https://dictionary.cambridge.org/dictionary/english/email",
+                "retrievedAt": "2026-11-30T06:20:12.315986Z",
+                "contentHash": "sha256:4bbffed5f87d57b0996c4447356e7f778f6345d8b75e6dc0363878a9decf8ab7",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "EMAIL | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "pattern": "via email",
+            "explanation": "“Via email” means using email to send or receive messages. There is no article in this phrase because “email” names the way people communicate. “An email” means one message.",
+            "examples": [
+              {
+                "text": "The clinic sends appointment reminders via email.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "9d6e9dbd46a9170fcb83dfc9086dfb04ba7c5c36d4cc663919ebccf2463ae588",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "d426b593227dfabe7136f4e1354b5c3172a189dda8b9f539811f17b13d438e41",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "11569041",
+                "url": "https://tatoeba.org/en/sentences/show/11569041",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:08d102f8f87a623ee11952e10abb94b029c6fddef34235889f3bd6a7e27bea1d",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "would",
+      "senseId": "legacy-dabbf5c62ef726d20dff",
+      "partOfSpeech": "noun",
+      "definition": "Something that would happen, or would be the case, under different circumstances; a potentiality.",
+      "proposalId": "476efb20e1db8febf1ba062f698faf31faa84a1156fc28ddfdbe645acee42f9a",
+      "contextHash": "9237db370727e29ff9759c27b2f200cfb5ea6fdc8adbf84b56aabc2457a64c6e",
+      "originalRecordHash": "a0dbcacd081bbae85299f1370da1082b9c727f421ff3581167287ea14993af49",
+      "decision": "hold",
+      "reason": "The supplied sense is a noun meaning a potentiality; the examples use modal would. Do not change POS to make the card pass.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "perhaps",
+      "senseId": "legacy-159f4c7d89aa5a9a2d73",
+      "partOfSpeech": "adverb",
+      "definition": "by chance",
+      "proposalId": "309f76113250bf866728e129c566623a887ff6ac23282ce7e9fd1f054db15839",
+      "contextHash": "41f136210426416f9e7099b884e6bdf3ca29082c9e07fb9bfe02ff3e796da91c",
+      "originalRecordHash": "c2322384a4d6b14d1df611a2b903e248a400c39fa61cb100cc08ee8f75a63e12",
+      "decision": "hold",
+      "reason": "The intended by-chance sense is unresolved; maybe examples do not settle accidental occurrence.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "die",
+      "senseId": "source-6633714155896845fc92",
+      "partOfSpeech": "verb",
+      "definition": "suffer or face the pain of death",
+      "proposalId": "06fbb8e194b5c3dd9ca57fdf4786ea21df357032906e3ff3ae93ea50136adbcb",
+      "contextHash": "4546adcc827652a880f1c2a74dda7277b8b8bd9f8b02fbca803c6ba07ad22494",
+      "originalRecordHash": "f21d32ce510ad4155df87bfbac418cf437ef0ae948d69b1800e65155dfcd8f97",
+      "decision": "hold",
+      "reason": "The evidence does not distinguish facing the pain of death from dying generally or dying for a cause.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "somebody",
+      "senseId": "source-926bbc23cbcc7c2a6d5e",
+      "partOfSpeech": "noun",
+      "definition": "a human being",
+      "proposalId": "b01ec34d064b8d4cfa57eff706fc4bd988af89df29d9eeb262a14041406d99eb",
+      "contextHash": "0f60ced19e4f248c5afe6206b81ba5096d6208e82fecc1dfddc9b9f3a3c95317",
+      "originalRecordHash": "1ba457c3d4e702f25bb03c5b9ee286310cd2c181070e162a853b7d9a37974011",
+      "decision": "hold",
+      "reason": "The evidence mixes an indefinite pronoun with the noun meaning an important person. Neither establishes the supplied noun sense a human being.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "introduction",
+      "senseId": "source-703d2970056491276958",
+      "partOfSpeech": "noun",
+      "definition": "a new proposal",
+      "proposalId": "f89c81736984e2793c17f38568f4b6d0af88c5b773a04fb1e58d0c9c31555b53",
+      "contextHash": "34199e449ee003488c9ce562aa6440ff1dadd58bf9d3b4288db5a274f319b9d7",
+      "originalRecordHash": "c907aaae11a0d258afd254da75ee031dd17899da3c394d6d8082e1388ac8778c",
+      "decision": "hold",
+      "reason": "The evidence illustrates bringing something into use or presenting it, not a new proposal as a thing.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "adopt",
+      "senseId": "source-943beaed77f166a5a607",
+      "partOfSpeech": "verb",
+      "definition": "put into dramatic form",
+      "proposalId": "b9b59bb1cd706e7cc6e67f3b6478f0011cc44c5c17ff064d30cdd0a40788a13c",
+      "contextHash": "46acbc9b40f892f74ff60044164118ea913a2bddc9d2986ff7c03562951f3da4",
+      "originalRecordHash": "3b6b71d7bfaef60d99d7534577099f8cba801b43c2246576ae9c7166e94350b1",
+      "decision": "hold",
+      "reason": "No independent evidence supports put into dramatic form. Do not silently replace adopt with adapt.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "somewhere",
+      "senseId": "legacy-bae23f933dbcd0ed6eb6",
+      "partOfSpeech": "noun",
+      "definition": "an indefinite or unknown location",
+      "proposalId": "ed13d07a3c53db4927a9a864486afaf0d0d59854376f7ad19e61aabbe1df6580",
+      "contextHash": "609d5efce4a17cc52fc62ff434c63895db64bdd9b63dd1eafb0983eb9f29fae5",
+      "originalRecordHash": "7015e2a7c0cd2fa46edbcfd30c9f25aff7838f427a1d2b1f1fdcb8d6ff1d7fcc",
+      "decision": "publish_partial",
+      "reason": "Used the independently documented noun construction, not a silent switch to an adverb. Omitted the frequency label unusual and unsupported movement patterns. The latest from somewhere card does not settle its POS analysis.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "somewhere to + verb",
+            "explanation": "Here, somewhere names an unspecified place. A following to-infinitive can say what the place is needed for.",
+            "examples": [
+              {
+                "text": "She needs somewhere to work.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "ed13d07a3c53db4927a9a864486afaf0d0d59854376f7ad19e61aabbe1df6580",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "609d5efce4a17cc52fc62ff434c63895db64bdd9b63dd1eafb0983eb9f29fae5",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "merriam-webster",
+                "externalId": "somewhere",
+                "url": "https://www.merriam-webster.com/dictionary/somewhere",
+                "retrievedAt": "2026-11-30T06:23:04.786547Z",
+                "contentHash": "sha256:0d351654f309c595174104cf2e1f735957a2e154f69ca9a792c9432a62a464bb",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "SOMEWHERE Definition & Meaning - Merriam-Webster"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "procedure",
+      "senseId": "legacy-545c1cc4e3511fbed51d",
+      "partOfSpeech": "noun",
+      "definition": "a particular course of action intended to achieve a result",
+      "proposalId": "44ecfdd4bc14d83384d5984c81487a3bf376147d614919e0d7c39966e83135b3",
+      "contextHash": "285b23d2ef5801f42f29d5befd92722374c1fb59d983e142ac65cc2361d7c822",
+      "originalRecordHash": "f803344fcb8add4c6611b7aaa62e0ac32c0c3597d3b40748ba9b20eebd9c7c6d",
+      "decision": "publish_partial",
+      "reason": "The latest model hold was based on a mismatched medical corpus sentence. The cached dictionary independently supports task procedures, for + -ing, follow procedure and standard procedure.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "the procedure for + -ing",
+            "explanation": "Use for followed by an -ing form to name the activity that a procedure explains.",
+            "examples": [
+              {
+                "text": "The procedure for renewing a passport has changed.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "44ecfdd4bc14d83384d5984c81487a3bf376147d614919e0d7c39966e83135b3",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "285b23d2ef5801f42f29d5befd92722374c1fb59d983e142ac65cc2361d7c822",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "procedure",
+                "url": "https://dictionary.cambridge.org/dictionary/english/procedure",
+                "retrievedAt": "2026-11-30T06:20:24.817684Z",
+                "contentHash": "sha256:2f93c98e9276349eb080b1712afe8e47b3308a317f70f9eebd57fdb23e328dce",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "PROCEDURE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [
+          {
+            "phrase": "follow a procedure",
+            "explanation": "Carry out the steps of a method. The article depends on whether a particular procedure or procedure in general is meant.",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "procedure",
+                "url": "https://dictionary.cambridge.org/dictionary/english/procedure",
+                "retrievedAt": "2026-11-30T06:20:24.817684Z",
+                "contentHash": "sha256:2f93c98e9276349eb080b1712afe8e47b3308a317f70f9eebd57fdb23e328dce",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "PROCEDURE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "phrase": "standard procedure",
+            "explanation": "An established way of carrying out an activity.",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "procedure",
+                "url": "https://dictionary.cambridge.org/dictionary/english/procedure",
+                "retrievedAt": "2026-11-30T06:20:24.817684Z",
+                "contentHash": "sha256:2f93c98e9276349eb080b1712afe8e47b3308a317f70f9eebd57fdb23e328dce",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "PROCEDURE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "correction": "What is the procedure for applying?",
+            "explanation": "After the preposition 'for', use the -ing form of a verb, not its base form.",
+            "incorrect": "What is the procedure for apply?",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "procedure",
+                "url": "https://dictionary.cambridge.org/dictionary/english/procedure",
+                "retrievedAt": "2026-11-30T06:20:24.817684Z",
+                "contentHash": "sha256:2f93c98e9276349eb080b1712afe8e47b3308a317f70f9eebd57fdb23e328dce",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "PROCEDURE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ]
+      }
+    },
+    {
+      "lemma": "require",
+      "senseId": "source-fc1a225a820be6010752",
+      "partOfSpeech": "verb",
+      "definition": "consider obligatory",
+      "proposalId": "9145350ef292777828330ed85e257d34a72209aa2177a62fd07b091bc985b8c8",
+      "contextHash": "f932d210b32c84a5abcb12aa7246250ce14bac9efe397f6c049a92ff24211bbc",
+      "originalRecordHash": "5ca7b76fb200a10bf1e224be9ecb9c4ef607a73fd54797d0d4a5050b11a5c584",
+      "decision": "publish_partial",
+      "reason": "Retained obligation patterns and a focused infinitive correction. Need-related corpus examples were not treated as obligation evidence.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "require someone to + base verb",
+            "explanation": "A rule can require someone to do something: the action is obligatory.",
+            "examples": [
+              {
+                "text": "The library requires visitors to show a photo ID before entering the archive.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "9145350ef292777828330ed85e257d34a72209aa2177a62fd07b091bc985b8c8",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "f932d210b32c84a5abcb12aa7246250ce14bac9efe397f6c049a92ff24211bbc",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "require",
+                "url": "https://dictionary.cambridge.org/dictionary/english/require",
+                "retrievedAt": "2026-11-30T06:20:26.142018Z",
+                "contentHash": "sha256:5ab4db6ca596cdc99902996dad75b4ef25d5698b219ea840eaa9a71d471d1d03",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "REQUIRE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "pattern": "be required to + base verb",
+            "explanation": "The passive pattern states what someone must do. Use the base form after to.",
+            "examples": [
+              {
+                "text": "Visitors are required to sign in at the front desk.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "9145350ef292777828330ed85e257d34a72209aa2177a62fd07b091bc985b8c8",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "f932d210b32c84a5abcb12aa7246250ce14bac9efe397f6c049a92ff24211bbc",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "require",
+                "url": "https://dictionary.cambridge.org/dictionary/english/require",
+                "retrievedAt": "2026-11-30T06:20:26.142018Z",
+                "contentHash": "sha256:5ab4db6ca596cdc99902996dad75b4ef25d5698b219ea840eaa9a71d471d1d03",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "REQUIRE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [],
+        "commonMistakes": [
+          {
+            "correction": "We require visitors to sign in.",
+            "explanation": "In the pattern 'require someone to do something', use the base form of the verb after 'to', not the -ing form.",
+            "incorrect": "We require visitors to signing in.",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "require",
+                "url": "https://dictionary.cambridge.org/dictionary/english/require",
+                "retrievedAt": "2026-11-30T06:20:26.142018Z",
+                "contentHash": "sha256:5ab4db6ca596cdc99902996dad75b4ef25d5698b219ea840eaa9a71d471d1d03",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "REQUIRE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ]
+      }
+    },
+    {
+      "lemma": "want",
+      "senseId": "legacy-1eb543e9fbfac1f06ad8",
+      "partOfSpeech": "verb",
+      "definition": "feel or have a desire for",
+      "proposalId": "8844c6d8c54a5591dcac07fc2a98bd7c7a283e24a0689048675b0f404cdab66c",
+      "contextHash": "156b39d335fc4051c307d850ec226665e7e8e8b9091399c76c4cd97704daf3b7",
+      "originalRecordHash": "ab9beb3a6f071ec4f4318e29114d6c9e001663783cccac5a5d7c3a45a4218ef9",
+      "decision": "publish_partial",
+      "reason": "Retained desire patterns. The cited corpus independently supports the object-plus-infinitive pattern and really want.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "want + noun phrase",
+            "explanation": "Use a noun phrase after want to name the thing desired.",
+            "examples": [
+              {
+                "text": "I want a ticket.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "8844c6d8c54a5591dcac07fc2a98bd7c7a283e24a0689048675b0f404cdab66c",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "156b39d335fc4051c307d850ec226665e7e8e8b9091399c76c4cd97704daf3b7",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "want",
+                "url": "https://dictionary.cambridge.org/dictionary/english/want",
+                "retrievedAt": "2026-11-30T06:20:27.595515Z",
+                "contentHash": "sha256:a39d95aeabe85532b623ff0e35b0e36da732dee267a70cb4315605b98075ef62",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "WANT | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "pattern": "want to + base verb",
+            "explanation": "Use to followed by a base verb for an action the subject would like to perform.",
+            "examples": [
+              {
+                "text": "I want to sit by the window.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "8844c6d8c54a5591dcac07fc2a98bd7c7a283e24a0689048675b0f404cdab66c",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "156b39d335fc4051c307d850ec226665e7e8e8b9091399c76c4cd97704daf3b7",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "want",
+                "url": "https://dictionary.cambridge.org/dictionary/english/want",
+                "retrievedAt": "2026-11-30T06:20:27.595515Z",
+                "contentHash": "sha256:a39d95aeabe85532b623ff0e35b0e36da732dee267a70cb4315605b98075ef62",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "WANT | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "pattern": "want someone to + base verb",
+            "explanation": "Name the person before to when saying what you would like that person to do.",
+            "examples": [
+              {
+                "text": "We really want our cousins to stay for dinner.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "8844c6d8c54a5591dcac07fc2a98bd7c7a283e24a0689048675b0f404cdab66c",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "156b39d335fc4051c307d850ec226665e7e8e8b9091399c76c4cd97704daf3b7",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "11236501",
+                "url": "https://tatoeba.org/en/sentences/show/11236501",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:6001c0b6ac2b773c40cba13e7375a9a7a168bf2cd5b4655e0463a2bb60f0b4c1",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [
+          {
+            "phrase": "really want",
+            "explanation": "Really adds emphasis to the desire.",
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "11236501",
+                "url": "https://tatoeba.org/en/sentences/show/11236501",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:6001c0b6ac2b773c40cba13e7375a9a7a168bf2cd5b4655e0463a2bb60f0b4c1",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "correction": "I want to go home.",
+            "explanation": "Use to plus the base form of the verb to express an action you desire.",
+            "incorrect": "I want go home.",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "want",
+                "url": "https://dictionary.cambridge.org/dictionary/english/want",
+                "retrievedAt": "2026-11-30T06:20:27.595515Z",
+                "contentHash": "sha256:a39d95aeabe85532b623ff0e35b0e36da732dee267a70cb4315605b98075ef62",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "WANT | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ]
+      }
+    },
+    {
+      "lemma": "month",
+      "senseId": "legacy-f88d1702e6fc83ffa706",
+      "partOfSpeech": "noun",
+      "definition": "one of the twelve divisions of the calendar year",
+      "proposalId": "fbdca54a112e33b8e88fb6b6414e3bbbf7314be2cc36cc85718637577f760f74",
+      "contextHash": "ad600401b224e8898cfa5496667544ede311104cba53204094b660b142c5e22c",
+      "originalRecordHash": "acac6c173c8c561254b934d1e26c86b90cb9218a60d7cedc999dadc971423b77",
+      "decision": "publish_partial",
+      "reason": "Retained last month, supported by a complete corpus sentence. Omitted broader this/next month rules and the claim that January is uniquely the longest month.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "last month",
+            "explanation": "Last month names the calendar month immediately before the current one. It can state when an event happened without an added preposition.",
+            "examples": [
+              {
+                "text": "We moved into our new apartment last month.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "fbdca54a112e33b8e88fb6b6414e3bbbf7314be2cc36cc85718637577f760f74",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "ad600401b224e8898cfa5496667544ede311104cba53204094b660b142c5e22c",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "12777228",
+                "url": "https://tatoeba.org/en/sentences/show/12777228",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:e4497305cf474267fa74f8bbcb5ff4ad690219d15de0ff9c98894935aadf1732",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "turn",
+      "senseId": "legacy-2661610a3b39f6e5455a",
+      "partOfSpeech": "verb",
+      "definition": "change orientation or direction, also in the abstract sense",
+      "proposalId": "4dda7b76f296a0a7781e6b669c66999949e75f5e5bce6ae102634f2a5997f310",
+      "contextHash": "82f44512334144867ff7a2db3674a0793fd5de48039c71bd12fe2439903f4923",
+      "originalRecordHash": "a91e6070b59f12c4af88f7448c97ec513ba2f19694fd0edef4adcd61b6a32ae9",
+      "decision": "publish_partial",
+      "reason": "Retained physical orientation and right-direction examples. Omitted abstract conversation examples, turn around, and broader left/right corrections from this release.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "turn towards + person or thing",
+            "explanation": "Use turn towards to describe a change in the direction someone or something faces.",
+            "examples": [
+              {
+                "text": "I heard my name and turned towards the speaker.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "4dda7b76f296a0a7781e6b669c66999949e75f5e5bce6ae102634f2a5997f310",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "82f44512334144867ff7a2db3674a0793fd5de48039c71bd12fe2439903f4923",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "turn",
+                "url": "https://dictionary.cambridge.org/dictionary/english/turn",
+                "retrievedAt": "2026-11-30T06:20:31.081874Z",
+                "contentHash": "sha256:0a944ccde8d6af2e63a1775c74975f04a45f738078e8780052eb712b3db44645",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "TURN | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "pattern": "turn right",
+            "explanation": "This instruction tells someone to change direction to the right.",
+            "examples": [
+              {
+                "text": "Turn right after the bridge.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "4dda7b76f296a0a7781e6b669c66999949e75f5e5bce6ae102634f2a5997f310",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "82f44512334144867ff7a2db3674a0793fd5de48039c71bd12fe2439903f4923",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "turn",
+                "url": "https://dictionary.cambridge.org/dictionary/english/turn",
+                "retrievedAt": "2026-11-30T06:20:31.081874Z",
+                "contentHash": "sha256:0a944ccde8d6af2e63a1775c74975f04a45f738078e8780052eb712b3db44645",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "TURN | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "science",
+      "senseId": "legacy-ff4a62ba11e9b90f9693",
+      "partOfSpeech": "noun",
+      "definition": "a particular branch of scientific knowledge",
+      "proposalId": "dc9ea524788f3055f29b306ea56abb078a330249ec87deb72bc14c431e36b23c",
+      "contextHash": "fd8d18143838bb34b20eefbac389880e8ce8c440fb7ae56ab4b41c38255b16ba",
+      "originalRecordHash": "4743a7a4abd446d04e79cf9199ed10bfb1692d4b314432b0764be9573a4143da",
+      "decision": "publish_partial",
+      "reason": "Retained the singular count use for a branch of knowledge. Omitted science of, natural sciences and the plural exercise because the retained evidence did not establish those full claims.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "a science",
+            "explanation": "A science is a field that studies a particular subject. Here, “a science” means one field, not science as a whole.",
+            "examples": [
+              {
+                "text": "Astronomy is a science.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "dc9ea524788f3055f29b306ea56abb078a330249ec87deb72bc14c431e36b23c",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "fd8d18143838bb34b20eefbac389880e8ce8c440fb7ae56ab4b41c38255b16ba",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "science",
+                "url": "https://dictionary.cambridge.org/dictionary/english/science",
+                "retrievedAt": "2026-11-30T06:20:32.484899Z",
+                "contentHash": "sha256:ce5ef427167c97a48aa5e898a1c9c99d8a4cc4d59725250520511dcf2b9592d4",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "SCIENCE | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "search",
+      "senseId": "source-2e1e07c157a2dd35a33a",
+      "partOfSpeech": "noun",
+      "definition": "an investigation seeking answers",
+      "proposalId": "638f26a0f3290522b2013b846fad826275b956b9dfa34787766e73f9038cca22",
+      "contextHash": "4c38e4be44653bfe7d13a088b301162f47e1c86ff003135d47f6623fbe57ba7d",
+      "originalRecordHash": "370b78b7d37a52b0f465f67099d137be7251d1dbb464444ce735a7723e502002",
+      "decision": "hold",
+      "reason": "The supplied noun means an investigation seeking answers; the available evidence does not establish the complete proposed patterns for that sense.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "fast",
+      "senseId": "legacy-6bc481d2f110328738eb",
+      "partOfSpeech": "adjective",
+      "definition": "acting or moving or capable of acting or moving quickly",
+      "proposalId": "0cc9ce38cefc82c60631aa287bea022c668142e81baa4fd2d5c4c25e78be2a2d",
+      "contextHash": "4c2e19a59471b5cb8a49c21b78f950edf633eb2e08015ed21bdce1e8fc0471ca",
+      "originalRecordHash": "258d4d7af53468101b77a373e3c57b4a0bdcdcab7f0a9f6da0d24fa2f651762a",
+      "decision": "hold",
+      "reason": "The cached excerpt supports speed and comparative faster but not the full adjective patterns or correction. The newer corpus examples are adverbial or compound uses. A fresh Cambridge fetch returned 403; keep pending.",
+      "approved": {
+        "usagePatterns": [],
+        "collocations": [],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "act",
+      "senseId": "legacy-70d9c3c5649998f51fdc",
+      "partOfSpeech": "verb",
+      "definition": "perform an action, or work out or perform (an action)",
+      "proposalId": "37e3cabfccead68c3a11bf5bc925ce6995c94a5e2c7000b45d4ef90565175a06",
+      "contextHash": "b89cc09ef3f5da03aed793aa5d8b45634984fc6f52b7567ddfe3e333733ee95c",
+      "originalRecordHash": "6ecb83199878dbaa76bd3891c20575ce02a1b134672e8977afd65f3a524062ff",
+      "decision": "publish_partial",
+      "reason": "Retained purposeful action and the attested adverbs. Omitted act on, act decisively and the modal grammar correction.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "act + to-infinitive of purpose",
+            "explanation": "Act means to take action. A to-infinitive can explain its purpose; an adverb such as quickly may come before it.",
+            "examples": [
+              {
+                "text": "The team acted quickly to stop the leak.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "37e3cabfccead68c3a11bf5bc925ce6995c94a5e2c7000b45d4ef90565175a06",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "b89cc09ef3f5da03aed793aa5d8b45634984fc6f52b7567ddfe3e333733ee95c",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "act",
+                "url": "https://dictionary.cambridge.org/dictionary/english/act",
+                "retrievedAt": "2026-11-30T06:20:36.945708Z",
+                "contentHash": "sha256:1d08c001f24a64e9f38885ace0f726da58a24ca11cfaae778886b31dbaad67ad",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "ACT | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [
+          {
+            "phrase": "act quickly",
+            "explanation": "Take action promptly.",
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "act",
+                "url": "https://dictionary.cambridge.org/dictionary/english/act",
+                "retrievedAt": "2026-11-30T06:20:36.945708Z",
+                "contentHash": "sha256:1d08c001f24a64e9f38885ace0f726da58a24ca11cfaae778886b31dbaad67ad",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "ACT | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "phrase": "act now",
+            "explanation": "Take action at the present time.",
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "10107469",
+                "url": "https://tatoeba.org/en/sentences/show/10107469",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:5801c3499254d952e2a0eeb85aef4af839cd10e3532537d2e832a23f52cd9eb7",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          },
+          {
+            "phrase": "act fast",
+            "explanation": "Take action quickly.",
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "11285069",
+                "url": "https://tatoeba.org/en/sentences/show/11285069",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:d805bb4e14332b59fa6f84d2c8a5aa1e32e9e13d023290380d9dcd5f33c3aa54",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": []
+      }
+    },
+    {
+      "lemma": "happy",
+      "senseId": "legacy-f06f896a7d244ba9a0dc",
+      "partOfSpeech": "adjective",
+      "definition": "enjoying or showing or marked by joy or pleasure",
+      "proposalId": "dbe7fe7ec2e5b998a6cfc847b9901845fbf1c2f1d68d7f37b1b4f4375f5850f7",
+      "contextHash": "0ca36aaac00ab186fa76190098446d279943a4bbd196fa4b1b691af39f595e59",
+      "originalRecordHash": "a148ac4d3c8e081fa8a60cb21b43f61d6132689c0152538355f463ec5df4ac03",
+      "decision": "publish_partial",
+      "reason": "Retained the emotional happy to pattern and attested happy smile. Omitted happy afternoon, broader about patterns and adjective/adverb correction pending separate evidence.",
+      "approved": {
+        "usagePatterns": [
+          {
+            "pattern": "be happy to + verb",
+            "explanation": "In an emotional context, happy to can express pleasure about an event. In other contexts it can express willingness.",
+            "examples": [
+              {
+                "text": "I was happy to see my sister again.",
+                "sources": [
+                  {
+                    "sourceId": "llm",
+                    "externalId": "dbe7fe7ec2e5b998a6cfc847b9901845fbf1c2f1d68d7f37b1b4f4375f5850f7",
+                    "url": null,
+                    "retrievedAt": null,
+                    "contentHash": "0ca36aaac00ab186fa76190098446d279943a4bbd196fa4b1b691af39f595e59",
+                    "attribution": "API draft, independently edited and checked against cited evidence on 1 December 2026"
+                  }
+                ]
+              }
+            ],
+            "sources": [
+              {
+                "sourceId": "cambridge",
+                "externalId": "happy",
+                "url": "https://dictionary.cambridge.org/dictionary/english/happy",
+                "retrievedAt": "2026-11-30T06:20:38.697463Z",
+                "contentHash": "sha256:4622e2e02bc3d48be1a92a8fc2bf2ac57e8174b08a5c1fbdb32a9b6034c514f6",
+                "license": "Publisher copyright; reference link only. Published explanations are independently worded; no publisher example is reproduced.",
+                "attribution": "HAPPY | English meaning - Cambridge Dictionary"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "collocations": [
+          {
+            "phrase": "a happy smile",
+            "explanation": "A smile that shows joy or pleasure.",
+            "sources": [
+              {
+                "sourceId": "tatoeba",
+                "externalId": "11030103",
+                "url": "https://tatoeba.org/en/sentences/show/11030103",
+                "retrievedAt": "2026-11-30T06:25:55.173752Z",
+                "contentHash": "sha256:0556dd7d04f7bb457838bf0187cbaaed272f06fc0eed2e1f8500f318220bc5fc",
+                "license": "CC0 1.0",
+                "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+                "attribution": "Tatoeba CC0 sentence export, retrieved 30 November 2026"
+              }
+            ],
+            "status": "published"
+          }
+        ],
+        "commonMistakes": []
+      }
+    }
+  ]
+}

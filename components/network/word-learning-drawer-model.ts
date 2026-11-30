@@ -73,8 +73,10 @@ function groupConnections(connections: LearningConnection[]): DrawerConnectionGr
   }));
 }
 
-export function buildWordLearningDrawerModel(profile: WordLearningProfile): WordLearningDrawerModel {
+export function buildWordLearningDrawerModel(profile: WordLearningProfile, selectedSenseId?: string | null): WordLearningDrawerModel {
   const primarySense = profile.senses.find((sense) => sense.primary) ?? profile.senses[0] ?? null;
+  const selectedSense = profile.senses.find(sense => sense.id === selectedSenseId) ?? primarySense;
+  const guidance = selectedSense?.guidance ?? (selectedSense === primarySense ? profile : null);
   const otherSenses = profile.senses.filter((sense) => sense !== primarySense).slice(0, 5);
   const explained = profile.connections.filter((connection) => connection.explained);
   const unreviewed = profile.connections.filter((connection) => !connection.explained);
@@ -85,9 +87,9 @@ export function buildWordLearningDrawerModel(profile: WordLearningProfile): Word
     otherSenses,
     examples: profile.examples,
     usage: {
-      patterns: profile.usagePatterns,
-      collocations: profile.collocations,
-      commonMistakes: profile.commonMistakes,
+      patterns: guidance?.usagePatterns ?? [],
+      collocations: guidance?.collocations ?? [],
+      commonMistakes: guidance?.commonMistakes ?? [],
     },
     explainedGroups: groupConnections(explained),
     unreviewedGroups: groupConnections(unreviewed),

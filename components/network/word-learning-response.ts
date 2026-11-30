@@ -54,6 +54,21 @@ function isLegacyWordPage(value: unknown): value is LegacyWordPage {
     && isTextArray(page.domains);
 }
 
+function isLearningGuidance(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  const guidance = value as Record<string, unknown>;
+  return Array.isArray(guidance.usagePatterns) && guidance.usagePatterns.every((pattern) => isAttributedGuidance(pattern)
+      && isText((pattern as Record<string, unknown>).pattern) && isText((pattern as Record<string, unknown>).explanation)
+      && Array.isArray((pattern as Record<string, unknown>).examples)
+      && ((pattern as Record<string, unknown>).examples as unknown[]).every((example) => typeof example === "object" && example !== null
+        && isText((example as Record<string, unknown>).text) && (isLearningSourceArrayWithEntries((example as Record<string, unknown>).sources) || ((example as Record<string, unknown>).illustrative === true && Array.isArray((example as Record<string, unknown>).sources) && ((example as Record<string, unknown>).sources as unknown[]).length === 0))))
+    && Array.isArray(guidance.collocations) && guidance.collocations.every((collocation) => isAttributedGuidance(collocation)
+      && isText((collocation as Record<string, unknown>).phrase) && isOptionalText((collocation as Record<string, unknown>).explanation))
+    && Array.isArray(guidance.commonMistakes) && guidance.commonMistakes.every((mistake) => isAttributedGuidance(mistake)
+      && isText((mistake as Record<string, unknown>).incorrect) && isText((mistake as Record<string, unknown>).correction)
+      && isText((mistake as Record<string, unknown>).explanation));
+}
+
 export function isWordLearningProfile(value: unknown): value is WordLearningProfile {
   if (typeof value !== "object" || value === null) return false;
   const profile = value as Record<string, unknown>;
@@ -68,19 +83,11 @@ export function isWordLearningProfile(value: unknown): value is WordLearningProf
     && Array.isArray(profile.senses) && profile.senses.every((sense) => typeof sense === "object" && sense !== null
       && isText((sense as Record<string, unknown>).id) && isText((sense as Record<string, unknown>).partOfSpeech)
       && isText((sense as Record<string, unknown>).definition) && isOptionalText((sense as Record<string, unknown>).example)
-      && isText((sense as Record<string, unknown>).source) && typeof (sense as Record<string, unknown>).primary === "boolean")
+      && isText((sense as Record<string, unknown>).source) && typeof (sense as Record<string, unknown>).primary === "boolean"
+      && (!("guidance" in sense) || (sense as Record<string, unknown>).guidance === undefined || isLearningGuidance((sense as Record<string, unknown>).guidance)))
     && Array.isArray(profile.examples) && profile.examples.every((example) => typeof example === "object" && example !== null
       && isText((example as Record<string, unknown>).text) && isText((example as Record<string, unknown>).source))
-    && Array.isArray(profile.usagePatterns) && profile.usagePatterns.every((pattern) => isAttributedGuidance(pattern)
-      && isText((pattern as Record<string, unknown>).pattern) && isText((pattern as Record<string, unknown>).explanation)
-      && Array.isArray((pattern as Record<string, unknown>).examples)
-      && ((pattern as Record<string, unknown>).examples as unknown[]).every((example) => typeof example === "object" && example !== null
-        && isText((example as Record<string, unknown>).text) && isLearningSourceArrayWithEntries((example as Record<string, unknown>).sources)))
-    && Array.isArray(profile.collocations) && profile.collocations.every((collocation) => isAttributedGuidance(collocation)
-      && isText((collocation as Record<string, unknown>).phrase) && isOptionalText((collocation as Record<string, unknown>).explanation))
-    && Array.isArray(profile.commonMistakes) && profile.commonMistakes.every((mistake) => isAttributedGuidance(mistake)
-      && isText((mistake as Record<string, unknown>).incorrect) && isText((mistake as Record<string, unknown>).correction)
-      && isText((mistake as Record<string, unknown>).explanation))
+    && isLearningGuidance(profile)
     && isOptionalText(profile.usageNote)
     && Array.isArray(profile.connections) && profile.connections.every((connection) => typeof connection === "object" && connection !== null
       && isText((connection as Record<string, unknown>).type) && isText((connection as Record<string, unknown>).target)

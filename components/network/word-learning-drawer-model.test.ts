@@ -46,6 +46,13 @@ function profile(overrides: Partial<WordLearningProfile> = {}): WordLearningProf
 }
 
 describe("buildWordLearningDrawerModel", () => {
+  it("shows guidance for the selected sense without leaking primary guidance into another meaning", () => {
+    const source = profile({ collocations: [{ phrase: "drop anchor", explanation: null, sources: [] }] });
+    source.senses[1].guidance = { usagePatterns: [], commonMistakes: [], collocations: [{ phrase: "anchor a tent", explanation: null, sources: [] }] };
+    expect(buildWordLearningDrawerModel(source, "dictionaryapi:1").usage.collocations[0]?.phrase).toBe("anchor a tent");
+    expect(buildWordLearningDrawerModel(source, "dictionaryapi:2").usage.collocations).toEqual([]);
+    expect(buildWordLearningDrawerModel(source).usage.collocations[0]?.phrase).toBe("drop anchor");
+  });
   it("orders explained relationships, separates unreviewed links, and preserves authored connection fields", () => {
     const source = profile();
 

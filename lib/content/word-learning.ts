@@ -22,6 +22,7 @@ export type LearningSense = {
   claimBlockReason?: string | null;
   limitedExamples?: boolean;
   canPractice?: boolean;
+  guidance?: LearningGuidance;
 };
 
 export type LearningExample = {
@@ -45,6 +46,7 @@ export type LearningSource = ContentSourceRef & {
 export type LearningPatternExample = {
   text: string;
   sources: LearningSource[];
+  illustrative?: boolean;
 };
 
 export type LearningUsagePattern = {
@@ -65,6 +67,12 @@ export type LearningCommonMistake = {
   correction: string;
   explanation: string;
   sources: LearningSource[];
+};
+
+export type LearningGuidance = {
+  usagePatterns: LearningUsagePattern[];
+  collocations: LearningCollocation[];
+  commonMistakes: LearningCommonMistake[];
 };
 
 export type WordLearningProfile = {
@@ -122,6 +130,7 @@ function addSense(
     claimBlockReason: sense.claimBlockReason,
     limitedExamples: sense.limitedExamples,
     canPractice: sense.canPractice,
+    guidance: sense.guidance,
   });
 }
 
@@ -152,8 +161,11 @@ function learningPattern(pattern: UsagePattern): LearningUsagePattern | null {
   return {
     pattern: pattern.pattern,
     explanation: pattern.explanation,
-    examples: pattern.examples.flatMap((example) => {
+    examples: pattern.examples.flatMap<LearningPatternExample>((example) => {
       const exampleSources = factualSources(example.sources);
+      if (example.sources.some((source) => source.sourceId === "llm")) {
+        return [{ text: example.text, sources: [], illustrative: true }];
+      }
       return exampleSources.length > 0 ? [{ text: example.text, sources: exampleSources }] : [];
     }),
     sources,
@@ -242,6 +254,11 @@ export function buildWordLearningProfile(
         claimBlockReason: readiness.reason,
         limitedExamples: needsExampleForPractice(record, sense),
         canPractice: readiness.canClaim && !needsExampleForPractice(record, sense),
+        guidance: {
+          usagePatterns: sense.status === "published" ? sense.usagePatterns.flatMap(pattern => learningPattern(pattern) ?? []) : [],
+          collocations: sense.status === "published" ? sense.collocations.flatMap(phrase => learningCollocation(phrase) ?? []) : [],
+          commonMistakes: sense.status === "published" ? sense.commonMistakes.flatMap(mistake => learningCommonMistake(mistake) ?? []) : [],
+        },
       });
     });
   dictionarySenses.forEach((sense, index) => {

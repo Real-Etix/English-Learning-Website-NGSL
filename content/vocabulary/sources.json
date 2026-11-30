@@ -63,6 +63,27 @@
       "homepage": "https://wordnet.princeton.edu/",
       "license": "WordNet License",
       "factual": true
+    },
+    {
+      "id": "cambridge",
+      "label": "Cambridge Dictionary",
+      "homepage": "https://dictionary.cambridge.org/",
+      "license": "Publisher copyright; references only. Guidance is independently worded and illustrative examples are AI-generated.",
+      "factual": true
+    },
+    {
+      "id": "collins",
+      "label": "Collins English Dictionary",
+      "homepage": "https://www.collinsdictionary.com/",
+      "license": "Publisher copyright; references only. Guidance is independently worded and illustrative examples are AI-generated.",
+      "factual": true
+    },
+    {
+      "id": "merriam-webster",
+      "label": "Merriam-Webster",
+      "homepage": "https://www.merriam-webster.com/",
+      "license": "Publisher copyright; references only. Guidance is independently worded and illustrative examples are AI-generated.",
+      "factual": true
     }
   ]
 }

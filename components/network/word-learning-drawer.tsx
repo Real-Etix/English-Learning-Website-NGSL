@@ -141,7 +141,7 @@ export function WordLearningDrawer({
 }: WordLearningDrawerProps) {
   const [tab, setTab] = useState<Tab>("meaning");
   const tabsId = useId();
-  const model = profile ? buildWordLearningDrawerModel(profile) : null;
+  const model = profile ? buildWordLearningDrawerModel(profile, selectedSenseId) : null;
   const selectedSense = profile?.senses.find((sense) => sense.id === selectedSenseId)
     ?? model?.primarySense
     ?? null;
@@ -226,7 +226,7 @@ export function WordLearningDrawer({
                   {model.usage.patterns.map((pattern, index) => <section key={`${pattern.pattern}-${index}`} style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 13px", borderRadius: 10, background: "rgba(241,238,230,.04)" }}>
                     <p style={{ margin: 0, font: `600 14px/1.45 ${SS}`, color: "#E8E4DA" }}>{pattern.pattern}</p>
                     <p style={{ margin: 0, font: `400 13px/1.6 ${SS}`, color: "#D8D3C8" }}>{pattern.explanation}</p>
-                    {pattern.examples.map((example, exampleIndex) => <div key={`${example.text}-${exampleIndex}`} style={{ display: "flex", flexDirection: "column", gap: 5 }}><p style={{ margin: 0, font: `italic 400 13px/1.6 ${SF}`, color: "#D8D3C8" }}>{example.text}</p>{example.sources.length > 0 && <SourceAttribution sources={example.sources} />}</div>)}
+                    {pattern.examples.map((example, exampleIndex) => <div key={`${example.text}-${exampleIndex}`} style={{ display: "flex", flexDirection: "column", gap: 5 }}><p style={{ margin: 0, font: `italic 400 13px/1.6 ${SF}`, color: "#D8D3C8" }}>{example.text}</p>{example.illustrative ? <span style={{ font: `400 11px/1.5 ${SS}`, color: "#94A0B4" }}>Illustrative example · AI-generated, editorially reviewed</span> : example.sources.length > 0 && <SourceAttribution sources={example.sources} />}</div>)}
                     <SourceAttribution sources={pattern.sources} />
                   </section>)}
                 </UsageSection>

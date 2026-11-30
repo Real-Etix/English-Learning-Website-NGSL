@@ -30,6 +30,19 @@ const emptyDetail: WordDetail = {
   synonyms: [],
 };
 
+it("keeps reviewed illustrative pattern examples out of factual examples and practice eligibility", () => {
+  const record = vocabularyRecordFixture();
+  const sense = record.senses[0]!;
+  sense.examples = [];
+  sense.usagePatterns = [{ pattern: "obtain + noun", explanation: "Name what is acquired.", status: "published",
+    sources: [sourceRef("curated")], examples: [{ text: "They obtained a permit.", sources: [sourceRef("llm")] }] }];
+  sense.meaningReview = { policy: "limited-examples-v1", reason: "Reviewed exact meaning and guidance", reviewedAt: "2026-12-01T00:00:00.000Z", contentSnapshot: meaningReviewSnapshot(record, sense) };
+  const profile = buildWordLearningProfile(record, null);
+  expect(profile.usagePatterns[0]?.examples).toEqual([{ text: "They obtained a permit.", sources: [], illustrative: true }]);
+  expect(profile.examples).toEqual([]);
+  expect(profile.senses[0]).toMatchObject({ canClaim: true, canPractice: false, guidance: { usagePatterns: profile.usagePatterns } });
+});
+
 const detail: WordDetail = {
   ipa: "/ˈkɔːr/",
   audioUk: "https://audio.example/core-uk.mp3",
@@ -232,11 +245,11 @@ describe("buildWordLearningProfile", () => {
       examples: [{
         text: "Factual example.",
         sources: [expect.objectContaining({ sourceId: "curated", label: "Manual curation" })],
-      }],
+      }, { text: "LLM example.", sources: [], illustrative: true }],
     });
     expect(profile.collocations).toEqual([]);
     expect(profile.commonMistakes).toEqual([]);
-    expect(JSON.stringify(profile)).not.toContain("LLM example.");
+    expect(profile.examples.map(example => example.text)).not.toContain("LLM example.");
     expect(JSON.stringify(profile)).not.toContain("Unknown example.");
   });
 

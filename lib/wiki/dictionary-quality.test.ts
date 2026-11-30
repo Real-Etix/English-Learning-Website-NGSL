@@ -188,7 +188,7 @@ describe("auditDictionaryRecords", () => {
     expect(report.total.connections).toEqual({ published: 3, unreviewed: 1, hidden: 1, unexplained: 3 });
     expect(report.total.advanced).toEqual({ quarantined: 1, reviewable: 1, published: 1 });
     expect(report.total.claimableSenses).toBe(2);
-    expect(report.total.sources).toEqual({ curated: 1, wordnet: 2, dictionaryapi: 1, tatoeba: 1, llm: 1, wiktionary: 0, oewn: 0, nhgri: 0, "nlm-mesh": 0 });
+    expect(report.total.sources).toEqual({ curated: 1, wordnet: 2, dictionaryapi: 1, tatoeba: 1, llm: 1, wiktionary: 0, oewn: 0, nhgri: 0, "nlm-mesh": 0, cambridge: 0, collins: 0, "merriam-webster": 0 });
     expect(report.total.strict).toEqual({
       publishedPlaceholders: 0,
       publishedUnsupportedSenses: 0,
