@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildClaimQuiz } from "./claim-quiz";
+import { buildClaimQuiz, isCorrectTypedClaimAnswer } from "./claim-quiz";
 
 const sense = { id: "test", definition: "a unit of length", example: null, canClaim: true };
 describe("buildClaimQuiz", () => {
@@ -67,5 +67,26 @@ describe("buildClaimQuiz", () => {
   });
   it("treats the display literally when constructing an example gap", () => {
     expect(buildClaimQuiz("a+b", "a+b", { ...sense, example: "We use a+b here." }, [], Math.random)?.sentence).toBe("We use ——— here.");
+  });
+});
+
+describe("isCorrectTypedClaimAnswer", () => {
+  it.each([
+    { clue: "a meaning clue", example: null, sentence: undefined },
+    { clue: "an example with the lemma", example: "The color faded.", sentence: "The ——— faded." },
+    { clue: "an example with both spellings", example: "Their color or colour changed.", sentence: "Their ——— or ——— changed." },
+  ])("accepts both spellings for $clue", ({ example, sentence }) => {
+    const quiz = buildClaimQuiz("color", "colour", { ...sense, definition: "a visual property", example }, [], () => .5);
+
+    expect(quiz).toMatchObject({ kind: "type", lemma: "color", senseId: sense.id, answer: "colour" });
+    expect(quiz?.sentence).toBe(sentence);
+    expect(isCorrectTypedClaimAnswer(quiz!, " CO-LOUR! ")).toBe(true);
+    expect(isCorrectTypedClaimAnswer(quiz!, " CO-LOR! ")).toBe(true);
+  });
+
+  it("rejects forms beyond the display spelling and lemma", () => {
+    const quiz = buildClaimQuiz("color", "colour", sense, [], () => .5)!;
+    expect(isCorrectTypedClaimAnswer(quiz, "colours")).toBe(false);
+    expect(isCorrectTypedClaimAnswer(quiz, "")).toBe(false);
   });
 });

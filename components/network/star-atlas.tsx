@@ -32,7 +32,7 @@ import { createChartEvictionHandler } from "@/components/network/galaxy/resident
 import { GalaxySearchCatalog } from "@/components/network/galaxy/search-catalog";
 import { WordSelectionCoordinator } from "@/components/network/galaxy/word-selection-coordinator";
 import type { ComposeTask, Verdict } from "@/lib/compose/tasks";
-import { buildClaimQuiz } from "./claim-quiz";
+import { buildClaimQuiz, isCorrectTypedClaimAnswer } from "./claim-quiz";
 import type { CollectionSummary, WordRarity } from "@/lib/collection/service";
 import type { WordLearningProfile } from "@/lib/content/word-learning";
 import type { FullGalaxyData } from "@/lib/galaxy/full-codec";
@@ -77,7 +77,6 @@ const MODE_DEFS: [string, string, string, string][] = [
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const levelForXp = (xp: number) => 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 50));
 const xpForLevel = (level: number) => 50 * (level - 1) ** 2;
-const norm = (s: string) => String(s || "").trim().toLowerCase().replace(/[^a-z]/g, "");
 function hash(str: string) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed: number) { let s = seed; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 function isAbortError(error: unknown) { return typeof error === "object" && error !== null && "name" in error && error.name === "AbortError"; }
@@ -865,7 +864,7 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
   const submitType = useCallback(() => {
     setQuiz((q0) => {
       if (!q0 || q0.revealed) return q0;
-      const ok = norm(q0.input) === norm(q0.answer);
+      const ok = isCorrectTypedClaimAnswer(q0, q0.input);
       const attempts = q0.attempts + 1;
       if (!ok && attempts < 2) return { ...q0, attempts, nudge: true };
       if (ok) doClaim(q0.lemma, q0.senseId);

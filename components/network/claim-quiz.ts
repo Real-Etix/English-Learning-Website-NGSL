@@ -5,6 +5,14 @@ export type ClaimQuizPrompt = {
   sentence?: string; answer: string; options?: { id: string; text: string }[];
 };
 
+const normalizeTypedAnswer = (s: string) => String(s || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+
+export function isCorrectTypedClaimAnswer(quiz: ClaimQuizPrompt, input: string): boolean {
+  if (quiz.kind !== "type") return false;
+  const normalized = normalizeTypedAnswer(input);
+  return normalized === normalizeTypedAnswer(quiz.answer) || normalized === normalizeTypedAnswer(quiz.lemma);
+}
+
 export function buildClaimQuiz(
   lemma: string, display: string,
   sense: Pick<LearningSense, "id" | "definition" | "example" | "canClaim">,
