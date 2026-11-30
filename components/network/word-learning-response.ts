@@ -2,6 +2,7 @@ import type { WordDetail } from "../../lib/content/word-detail";
 import { buildWordLearningProfile, type WordLearningProfile } from "../../lib/content/word-learning";
 import { toCanonicalRecord, type LegacyWordPage } from "../../lib/vocabulary/legacy-profile-adapter";
 import { isFactualSourceId, sourceEntryFor } from "../../lib/vocabulary/source-evidence";
+import { AiLearningSchema } from "../../lib/vocabulary/schema";
 
 export type WordLearningResponse = {
   page: LegacyWordPage;
@@ -84,7 +85,8 @@ export function isWordLearningProfile(value: unknown): value is WordLearningProf
       && isText((sense as Record<string, unknown>).id) && isText((sense as Record<string, unknown>).partOfSpeech)
       && isText((sense as Record<string, unknown>).definition) && isOptionalText((sense as Record<string, unknown>).example)
       && isText((sense as Record<string, unknown>).source) && typeof (sense as Record<string, unknown>).primary === "boolean"
-      && (!("guidance" in sense) || (sense as Record<string, unknown>).guidance === undefined || isLearningGuidance((sense as Record<string, unknown>).guidance)))
+      && (!("guidance" in sense) || (sense as Record<string, unknown>).guidance === undefined || isLearningGuidance((sense as Record<string, unknown>).guidance))
+      && (!("aiLearning" in sense) || (sense as Record<string, unknown>).aiLearning === undefined || (AiLearningSchema.safeParse((sense as Record<string, unknown>).aiLearning).success && ((sense as Record<string, unknown>).aiLearning as { status: string }).status === "published")))
     && Array.isArray(profile.examples) && profile.examples.every((example) => typeof example === "object" && example !== null
       && isText((example as Record<string, unknown>).text) && isText((example as Record<string, unknown>).source))
     && isLearningGuidance(profile)

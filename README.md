@@ -65,6 +65,19 @@ A published connection is learner-facing only
 when its target is also published and it has an authored, non-empty gloss; unreviewed
 and hidden connections stay editorial debt rather than public guidance.
 
+The 1 December 2026 API-content release adds explicitly labelled `aiLearning`
+supplements to 3,257 exact senses, plus 152 AI-voice recordings. At the user's
+request, model review recommendations do not gate this publication. The latest
+non-empty November text is used, with 75 October proposals filling otherwise
+empty cards; 260 campaign records contain no learning text. Supplements retain
+`editorialReview: "not-reviewed"`, stay separate from factual examples and the
+meaning-review snapshot, and cannot unlock claims or sentence practice. Earlier
+source-reviewed guidance is preserved. See
+[`content/releases/2026-12-01-api-learning.json`](content/releases/2026-12-01-api-learning.json)
+for the complete release disposition. `python3 -B scripts/publish_api_learning.py`
+checks the saved inputs without writing; `--apply` imports the release and copies
+the recordings. The original campaign evidence remains in `outputs/`.
+
 ### From NDJSON → generated learner artifacts (build-time)
 `npm run build:graphs` reads the canonical corpus and pre-computes graph JSON, word shards, and progressive galaxy assets. Pages read the generated lite graphs (`lib/wiki/graph-store.ts`), and word detail is fetched per-click via `/api/word/[lemma]`.
 > ⚠️ **After any canonical vocabulary change, run `npm run build:graphs` and commit the generated artifacts**, or the deployed galaxy can be stale.

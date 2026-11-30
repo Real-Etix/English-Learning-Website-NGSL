@@ -84,6 +84,31 @@ const CommonMistakeSchema = z.object({
 }).strict();
 export type CommonMistake = z.infer<typeof CommonMistakeSchema>;
 
+/** Public model output, kept separate from factual and editorial evidence. */
+export const AiLearningSchema = z.object({
+  origin: z.literal("llm"),
+  editorialReview: z.literal("not-reviewed"),
+  status: PublicationStatusSchema,
+  proposalId: z.string().regex(/^[a-f0-9]{64}$/),
+  contextHash: z.string().regex(/^[a-f0-9]{64}$/),
+  variant: z.enum(["revision", "card", "october-proposal", "audio-only"]),
+  note: nullableText,
+  example: nullableText,
+  question: nullableText,
+  answer: nullableText,
+  explanation: nullableText,
+  patterns: z.array(z.object({ text: nonEmpty, example: nullableText }).strict()),
+  collocations: z.array(z.object({ text: nonEmpty, example: nullableText }).strict()),
+  mistake: z.object({ incorrect: nonEmpty, correction: nonEmpty, explanation: nonEmpty }).strict().nullable(),
+  audio: z.object({
+    url: z.string().regex(/^\/generated\/ai-listening\/[a-f0-9]{64}\.wav$/),
+    transcript: nonEmpty,
+    corpusUrl: z.url().refine(value => /^https:\/\/tatoeba\.org\/en\/sentences\/show\/\d+$/.test(value)).nullable(),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }).strict().optional(),
+}).strict();
+export type AiLearning = z.infer<typeof AiLearningSchema>;
+
 const VocabularySenseSchema = z.object({
   id: nonEmpty,
   partOfSpeech: nonEmpty,
@@ -95,6 +120,7 @@ const VocabularySenseSchema = z.object({
   collocations: z.array(CollocationPhraseSchema),
   commonMistakes: z.array(CommonMistakeSchema),
   status: PublicationStatusSchema,
+  aiLearning: AiLearningSchema.optional(),
   meaningReview: z.object({
     policy: z.literal("limited-examples-v1"),
     reviewedAt: z.iso.datetime(),

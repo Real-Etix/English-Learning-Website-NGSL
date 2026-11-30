@@ -3,6 +3,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import type { WordLearningProfile } from "@/lib/content/word-learning";
 import { buildWordLearningDrawerModel } from "./word-learning-drawer-model";
 import { SourceAttribution } from "./source-attribution";
+import { AiLearningCard } from "./ai-learning-card";
 
 const SF = "var(--font-atlas-serif), Georgia, serif";
 const SS = "var(--font-atlas-sans), system-ui, sans-serif";
@@ -218,6 +219,7 @@ export function WordLearningDrawer({
 
             {item.id === "use" && (
               <>
+                {selectedSense?.aiLearning && <AiLearningCard key={selectedSense.id} card={selectedSense.aiLearning} />}
                 {selectedExamples.length > 0 ? <section aria-label="Examples" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <h3 style={{ margin: 0, font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: "#94A0B4" }}>Examples</h3>
                   {selectedExamples.map((example, index) => <blockquote key={`${example.text}-${index}`} style={{ margin: 0, padding: "13px 15px", borderLeft: "2px solid rgba(191,217,242,.4)", background: "rgba(191,217,242,.05)", borderRadius: "0 10px 10px 0" }}><p style={{ margin: 0, font: `italic 400 15px/1.65 ${SF}`, color: "#D8D3C8" }}>{example.text}</p><footer style={{ marginTop: 8 }}>{example.sources?.length ? <SourceAttribution sources={example.sources} label="Example source" /> : sourceLabel(example.source)}</footer></blockquote>)}

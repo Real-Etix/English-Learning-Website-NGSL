@@ -1,5 +1,5 @@
 import type { WordDetail } from "./word-detail";
-import type { CollocationPhrase, CommonMistake, ContentSourceRef, UsagePattern, VocabularyRecord } from "../vocabulary/schema";
+import type { AiLearning, CollocationPhrase, CommonMistake, ContentSourceRef, UsagePattern, VocabularyRecord } from "../vocabulary/schema";
 import { publicConnections } from "../vocabulary/public-connections";
 import { evidenceForSources, isFactualSourceId, sourceEntryFor } from "../vocabulary/source-evidence";
 import { claimReadiness } from "../vocabulary/claim-readiness";
@@ -23,6 +23,7 @@ export type LearningSense = {
   limitedExamples?: boolean;
   canPractice?: boolean;
   guidance?: LearningGuidance;
+  aiLearning?: AiLearning;
 };
 
 export type LearningExample = {
@@ -113,7 +114,7 @@ function addSense(
   sense: Omit<LearningSense, "primary"> & { sourceIndex: number },
 ) {
   const normalizedDefinition = normalizeText(sense.definition);
-  if (!normalizedDefinition || seenDefinitions.has(normalizedDefinition) || senses.length >= 6) return;
+  if (!normalizedDefinition || (!sense.aiLearning && (seenDefinitions.has(normalizedDefinition) || senses.length >= 6))) return;
   seenDefinitions.add(normalizedDefinition);
   senses.push({
     id: sense.id,
@@ -131,6 +132,7 @@ function addSense(
     limitedExamples: sense.limitedExamples,
     canPractice: sense.canPractice,
     guidance: sense.guidance,
+    aiLearning: sense.aiLearning,
   });
 }
 
@@ -254,6 +256,7 @@ export function buildWordLearningProfile(
         claimBlockReason: readiness.reason,
         limitedExamples: needsExampleForPractice(record, sense),
         canPractice: readiness.canClaim && !needsExampleForPractice(record, sense),
+        aiLearning: sense.status === "published" && sense.aiLearning?.status === "published" ? sense.aiLearning : undefined,
         guidance: {
           usagePatterns: sense.status === "published" ? sense.usagePatterns.flatMap(pattern => learningPattern(pattern) ?? []) : [],
           collocations: sense.status === "published" ? sense.collocations.flatMap(phrase => learningCollocation(phrase) ?? []) : [],

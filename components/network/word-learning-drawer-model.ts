@@ -77,7 +77,8 @@ export function buildWordLearningDrawerModel(profile: WordLearningProfile, selec
   const primarySense = profile.senses.find((sense) => sense.primary) ?? profile.senses[0] ?? null;
   const selectedSense = profile.senses.find(sense => sense.id === selectedSenseId) ?? primarySense;
   const guidance = selectedSense?.guidance ?? (selectedSense === primarySense ? profile : null);
-  const otherSenses = profile.senses.filter((sense) => sense !== primarySense).slice(0, 5);
+  const otherSenses = profile.senses.filter((sense) => sense !== primarySense)
+    .filter((sense, index) => index < 5 || Boolean(sense.aiLearning));
   const explained = profile.connections.filter((connection) => connection.explained);
   const unreviewed = profile.connections.filter((connection) => !connection.explained);
   const { audioUk: uk, audioUs: us, audioAny: any } = profile.pronunciation;

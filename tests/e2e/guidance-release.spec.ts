@@ -39,7 +39,7 @@ for (const lemma of ["confirm", "procedure", "require"]) {
       await expect(drawer.getByText(sense.definition, { exact: true })).toBeVisible();
       await page.getByRole("tab", { name: "Use", exact: true }).click();
       for (const pattern of learning.usagePatterns) {
-        await expect(drawer.getByText(pattern.pattern, { exact: true })).toBeVisible();
+        await expect(drawer.getByRole("region", { name: "Usage patterns", exact: true }).getByText(pattern.pattern, { exact: true })).toBeVisible();
         for (const source of pattern.sources) await expect(drawer.locator(`a[href=${JSON.stringify(source.url)}]`).first()).toHaveText(source.label);
       }
       await expect(drawer.getByText("Illustrative example · AI-generated, editorially reviewed").first()).toBeVisible();

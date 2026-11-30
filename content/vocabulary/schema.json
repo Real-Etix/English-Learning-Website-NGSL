@@ -829,6 +829,238 @@
               "hidden"
             ]
           },
+          "aiLearning": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string",
+                "const": "llm"
+              },
+              "editorialReview": {
+                "type": "string",
+                "const": "not-reviewed"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "review",
+                  "published",
+                  "hidden"
+                ]
+              },
+              "proposalId": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "contextHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "variant": {
+                "type": "string",
+                "enum": [
+                  "revision",
+                  "card",
+                  "october-proposal",
+                  "audio-only"
+                ]
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "example": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "question": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "answer": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "explanation": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "patterns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "example": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "example"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "collocations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "example": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "example"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "mistake": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "incorrect": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "correction": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "explanation": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "incorrect",
+                      "correction",
+                      "explanation"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "audio": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "pattern": "^\\/generated\\/ai-listening\\/[a-f0-9]{64}\\.wav$"
+                  },
+                  "transcript": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "corpusUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "url",
+                  "transcript",
+                  "corpusUrl",
+                  "sha256"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "origin",
+              "editorialReview",
+              "status",
+              "proposalId",
+              "contextHash",
+              "variant",
+              "note",
+              "example",
+              "question",
+              "answer",
+              "explanation",
+              "patterns",
+              "collocations",
+              "mistake"
+            ],
+            "additionalProperties": false
+          },
           "meaningReview": {
             "type": "object",
             "properties": {
