@@ -45,7 +45,9 @@ for (const lemma of ["chromatid", "monosaccharide", "negatron"]) {
       }).toBe(true);
       await page.screenshot({ path: info.outputPath(`final-review-${width}.png`) });
       await page.getByRole("button", { name: "Check what you know, then claim it" }).click();
-      await expect(page.getByRole("heading").filter({ hasText: learning.senses[0].definition })).toBeVisible();
+      const quizPrompt = page.getByRole("heading", { level: 3 }).filter({ hasText: /which word is it\?/ });
+      await expect(quizPrompt).toBeVisible();
+      await expect(quizPrompt).not.toContainText(new RegExp(`\\b${literal}\\b`, "i"));
       const answer = page.getByRole("textbox", { name: "Your answer" });
       if (await answer.isVisible()) {
         await answer.fill(record.display);

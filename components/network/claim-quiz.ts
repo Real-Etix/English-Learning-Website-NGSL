@@ -32,7 +32,7 @@ export function buildClaimQuiz(
 
   const example = sense.example;
   const sentence = example && maskAnswers(example);
-  if (display && sentence && sentence !== example) {
+  if (display && sentence && sentence !== example && /[\p{L}\p{N}]/u.test(sentence)) {
     return { ...common, kind: "type", prompt: maskAnswers("Which word is missing?"), sentence, answer: display };
   }
   const others = [...new Map(siblings.filter(word => word.lemma !== lemma && word.display.toLowerCase() !== display.toLowerCase())

@@ -45,6 +45,23 @@ describe("buildClaimQuiz", () => {
     expect(quiz?.prompt).toBe("a unit of length — which word is it?");
     expect(quiz?.sentence).toBeUndefined();
   });
+  it.each([
+    { siblings: [], kind: "type" },
+    { siblings: [{ lemma: "bye", display: "bye" }, { lemma: "thanks", display: "thanks" }], kind: "word" },
+  ])("uses the definition when the example loses its entire clue ($kind)", ({ siblings, kind }) => {
+    const greeting = Object.freeze({
+      id: "source-28c40f455be0153766f3", definition: "an expression of greeting",
+      example: '"Hi." "Hi."', canClaim: true,
+    });
+    const quiz = buildClaimQuiz("hi", "hi", greeting, siblings, () => .5);
+
+    expect(quiz).toMatchObject({
+      kind, lemma: "hi", senseId: greeting.id,
+      prompt: "an expression of greeting — which word is it?",
+    });
+    expect(quiz?.sentence).toBeUndefined();
+    expect(greeting.example).toBe('"Hi." "Hi."');
+  });
   it("matches case-insensitively and respects Unicode letter and number boundaries", () => {
     const quiz = buildClaimQuiz("act", "act", { ...sense, example: "αact, actβ, act٢, ٢act, then ACT." }, [], () => .5);
     expect(quiz?.sentence).toBe("αact, actβ, act٢, ٢act, then ———.");
