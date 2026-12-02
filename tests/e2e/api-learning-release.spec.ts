@@ -39,6 +39,8 @@ for (const lemma of ["be", "procedure", "give"]) {
       if (card.patterns.length) await expect(supplement.getByText(card.patterns[0].text, { exact: true })).toBeVisible();
       if (card.audio) {
         await expect(supplement.locator("audio")).toHaveAttribute("src", card.audio.url);
+        await supplement.getByRole("button", { name: "Play recording" }).click();
+        await expect.poll(() => supplement.locator("audio").evaluate(el => (el as HTMLAudioElement).played.length), { timeout: 15000 }).toBeGreaterThan(0);
         const audio = await page.request.get(card.audio.url);
         expect(audio.ok()).toBe(true);
         expect(createHash("sha256").update(await audio.body()).digest("hex")).toBe(card.audio.sha256);

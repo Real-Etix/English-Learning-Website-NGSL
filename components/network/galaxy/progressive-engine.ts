@@ -399,6 +399,9 @@ export class ProgressiveStarEngine {
   private readonly labelChartIds: string[];
   private readonly deferredLabelChunks: DeferredLabelChunk[];
   private readonly labelElements: HTMLDivElement[] = [];
+  private readonly chartsBySize: GalaxyChart[];
+  private hoveredChart: string | null = null;
+  private readonly labelBounds: { x: number; y: number; halfWidth: number }[] = [];
   private readonly chartElements = new Map<string, HTMLDivElement>();
 
   private residentLayer: WordLayer | null = null;
@@ -474,6 +477,7 @@ export class ProgressiveStarEngine {
   constructor(host: HTMLElement, manifest: GalaxyManifest, options: ProgressiveEngineOptions = {}) {
     this.host = host;
     this.manifest = manifest;
+    this.chartsBySize = [...manifest.charts].sort((a, b) => b.wordCount - a.wordCount);
     this.options = options;
     this.model = new GalaxySceneModel(manifest);
     this.chartById = new Map(manifest.charts.map((chart) => [chart.id, chart]));
@@ -1035,16 +1039,18 @@ export class ProgressiveStarEngine {
         return;
       }
       const pick = this.pick(event);
+      this.hoveredChart = pick?.type === "chart" ? pick.id : null;
+      this.host.style.cursor = pick ? "pointer" : "grab";
       const hover = pick?.type === "word" ? pick.id : null;
       if (hover !== this.state.hover) {
         this.state.hover = hover;
-        this.host.style.cursor = pick ? "pointer" : "grab";
         this.refreshHoverNeighbors();
         this.refreshWordAttributes();
         this.rebuildLinks();
         this.refreshLabelAssignments();
       }
     }, { signal });
+    this.host.addEventListener("pointerleave", () => { this.hoveredChart = null; }, { signal });
     this.host.addEventListener("pointerup", (event) => {
       if (!drag || event.pointerId !== drag.id) return;
       this.host.releasePointerCapture(event.pointerId);
@@ -1415,6 +1421,7 @@ export class ProgressiveStarEngine {
     const layer = this.activeWordLayer();
     if (layer) this.projectPositions(layer.positions, layer.screen, layer.onScreen);
     this.projectPositions(this.proxyLayer.positions, this.proxyLayer.screen, this.proxyLayer.onScreen);
+    this.labelBounds.length = 0;
     this.projectWordLabels(layer);
     this.projectChartLabels();
   }
@@ -1474,6 +1481,14 @@ export class ProgressiveStarEngine {
     }
   }
 
+  // Reserve padded screen-space bounds without reading layout in the animation loop.
+  private reserveLabel(x: number, y: number, halfWidth: number): boolean {
+    if (x < halfWidth || x > this.width - halfWidth || y < 10 || y > this.height - 10) return false;
+    if (this.labelBounds.some(box => Math.abs(box.y - y) < 21 && Math.abs(box.x - x) < box.halfWidth + halfWidth)) return false;
+    this.labelBounds.push({ x, y, halfWidth });
+    return true;
+  }
+
   private projectWordLabels(layer: WordLayer | null): void {
     const labelCount = Math.min(this.labelWords.length, this.labelElements.length);
     for (let labelIndex = 0; labelIndex < labelCount; labelIndex++) {
@@ -1487,6 +1502,9 @@ export class ProgressiveStarEngine {
       }
       const x = layer.screen[wordIndex * 2];
       const y = layer.screen[wordIndex * 2 + 1];
+      const visible = this.reserveLabel(x, y - 17, word.display.length * 5.5 + 8);
+      element.style.visibility = visible ? "visible" : "hidden";
+      if (!visible) continue;
       element.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${(y - 17).toFixed(1)}px)`;
       let opacity = word.lemma === this.state.focus ? 1 : this.state.focus ? 0.86 : 0.8;
       if (word.lemma === this.state.hover) opacity = 1;
@@ -1507,26 +1525,27 @@ export class ProgressiveStarEngine {
   }
 
   private projectChartLabels(): void {
-    const halfWidth = this.width / 2;
-    const halfHeight = this.height / 2;
-    for (const chart of this.manifest.charts) {
-      const element = this.chartElements.get(chart.id);
-      if (!element) continue;
-      let visible = !this.state.focus && (this.level === "galaxy" || this.state.chart === chart.id);
-      if (this.state.chart && this.state.chart !== chart.id) visible = false;
-      if (!visible) {
-        if (element.style.opacity !== "0") element.style.opacity = "0";
-        continue;
-      }
-      this.projectVector.set(...chart.center).project(this.camera);
-      if (this.projectVector.z > 1) {
-        element.style.opacity = "0";
-        continue;
-      }
-      const x = this.projectVector.x * halfWidth + halfWidth;
-      const y = -this.projectVector.y * halfHeight + halfHeight;
-      element.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${(y - 30).toFixed(1)}px)`;
-      element.style.opacity = "0.95";
+    const priorityId = this.state.chart ?? this.hoveredChart ?? this.nearestChart;
+    const priority = priorityId && this.chartById.get(priorityId);
+    if (priority) this.projectChartLabel(priority);
+    for (const chart of this.chartsBySize) {
+      if (chart !== priority) this.projectChartLabel(chart);
     }
+  }
+
+  private projectChartLabel(chart: GalaxyChart): void {
+    const element = this.chartElements.get(chart.id);
+    if (!element) return;
+    let visible = !this.state.focus && (this.state.chart ? this.state.chart === chart.id
+      : this.level === "galaxy" || this.nearestChart === chart.id || this.hoveredChart === chart.id);
+    if (visible) {
+      this.projectVector.set(...chart.center).project(this.camera);
+      const x = (this.projectVector.x + 1) * this.width / 2;
+      const y = (1 - this.projectVector.y) * this.height / 2 - 30;
+      visible = this.projectVector.z < 1 && this.reserveLabel(x, y, chart.name.length * 4.8 + 15);
+      if (visible) element.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    }
+    element.style.visibility = visible ? "visible" : "hidden";
+    element.style.opacity = visible ? "0.95" : "0";
   }
 }

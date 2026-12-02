@@ -82,6 +82,7 @@ export type WordLearningProfile = {
   tier: "core" | "advanced";
   partOfSpeech: string;
   forms: string[];
+  formsByPartOfSpeech?: Record<string, string[]>;
   status: string;
   sources: string[];
   evidence: LearningEvidence;

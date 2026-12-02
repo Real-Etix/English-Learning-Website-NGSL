@@ -1,4 +1,5 @@
 import { getWordRarity } from "@/lib/collection/service";
+import { formsForPartOfSpeech } from "@/lib/content/learner-forms";
 import { fetchWordDetail } from "@/lib/content/word-detail";
 import { buildWordLearningProfile } from "@/lib/content/word-learning";
 import { loadGeneratedWord } from "@/lib/vocabulary/generated-word-store";
@@ -28,5 +29,10 @@ export async function GET(
   const connectionTargets = (await Promise.all(record.connections.map((connection) => loadGeneratedWord(connection.target))))
     .flatMap((target) => target ? [target] : []);
   const learning = buildWordLearningProfile(record, detail, [record, ...connectionTargets]);
+  learning.formsByPartOfSpeech = Object.fromEntries(
+    [...new Set(learning.senses.map(sense => sense.partOfSpeech))].map(pos => [
+      pos, formsForPartOfSpeech(record.lemma, record.forms, pos),
+    ]),
+  );
   return Response.json({ page: toLegacyPage(record, [record, ...connectionTargets]), detail, learning, rarity });
 }

@@ -76,6 +76,9 @@ export function isWordLearningProfile(value: unknown): value is WordLearningProf
   const pronunciation = profile.pronunciation as Record<string, unknown> | null;
   return isText(profile.lemma) && isText(profile.display) && isText(profile.tier)
     && isText(profile.partOfSpeech) && Array.isArray(profile.forms) && profile.forms.every(isText)
+    && (profile.formsByPartOfSpeech === undefined || (profile.formsByPartOfSpeech !== null
+      && typeof profile.formsByPartOfSpeech === "object" && !Array.isArray(profile.formsByPartOfSpeech)
+      && Object.values(profile.formsByPartOfSpeech).every(isTextArray)))
     && isText(profile.status) && Array.isArray(profile.sources) && profile.sources.every(isText)
     && isText(profile.evidence) && isText(profile.evidenceLabel)
     && typeof pronunciation === "object" && pronunciation !== null

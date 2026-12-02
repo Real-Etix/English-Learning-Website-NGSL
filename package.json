@@ -42,6 +42,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "three": "^0.185.1",
+    "wink-lemmatizer": "3.0.4",
     "wordpos": "^2.1.0",
     "zod": "^4.3.6"
   },

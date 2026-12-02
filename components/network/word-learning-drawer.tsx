@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import type { WordLearningProfile } from "@/lib/content/word-learning";
 import { buildWordLearningDrawerModel } from "./word-learning-drawer-model";
@@ -142,10 +142,20 @@ export function WordLearningDrawer({
 }: WordLearningDrawerProps) {
   const [tab, setTab] = useState<Tab>("meaning");
   const tabsId = useId();
+  const drawerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    drawerRef.current?.focus({ preventScroll: true });
+  }, [display]);
   const model = profile ? buildWordLearningDrawerModel(profile, selectedSenseId) : null;
   const selectedSense = profile?.senses.find((sense) => sense.id === selectedSenseId)
     ?? model?.primarySense
     ?? null;
+  const forms = selectedSense ? profile?.formsByPartOfSpeech?.[selectedSense.partOfSpeech] ?? [] : [];
+  const missingGuidance = model ? [
+    !model.usage.patterns.length && "patterns",
+    !model.usage.collocations.length && "common phrases",
+    !model.usage.commonMistakes.length && "common mistakes",
+  ].filter(Boolean).join(", ") : "";
   const selectedSenseCanClaim = selectedSense?.canClaim ?? profile?.canClaim ?? false;
   const selectedSenseBlockReason = selectedSense?.claimBlockReason ?? profile?.claimBlockReason ?? null;
   const practiceUnavailable = selectedSense?.canPractice === false;
@@ -169,7 +179,7 @@ export function WordLearningDrawer({
   }
 
   return (
-    <aside aria-label="Word learning drawer" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "min(100vw, 420px)", pointerEvents: "auto", display: "flex", flexDirection: "column", background: "rgba(9,13,25,.94)", borderLeft: "1px solid rgba(241,238,230,.1)", backdropFilter: "blur(22px)", boxShadow: "-24px 0 60px rgba(0,0,0,.45)", animation: "slideIn .26s cubic-bezier(.2,.8,.2,1) both", zIndex: 35 }}>
+    <aside ref={drawerRef} tabIndex={-1} aria-label="Word learning drawer" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "min(100vw, 420px)", pointerEvents: "auto", display: "flex", flexDirection: "column", background: "rgba(9,13,25,.94)", borderLeft: "1px solid rgba(241,238,230,.1)", backdropFilter: "blur(22px)", boxShadow: "-24px 0 60px rgba(0,0,0,.45)", animation: "slideIn .26s cubic-bezier(.2,.8,.2,1) both", zIndex: 35 }}>
       <style>{`.word-learning-drawer-focus:focus-visible { outline: 2px solid #BFD9F2; outline-offset: 2px; }`}</style>
       {profile && model ? (
         <>
@@ -183,14 +193,13 @@ export function WordLearningDrawer({
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
                 {profile.pronunciation.ipa && <span style={{ font: `400 12px/1 ${MN}`, color: "#BFD9F2" }}>{profile.pronunciation.ipa}</span>}
                 <span style={{ padding: "3px 8px", borderRadius: 999, border: "1px solid rgba(241,238,230,.12)", font: `400 10.5px/1 ${MN}`, color: "#94A0B4" }}>{profile.partOfSpeech}</span>
-                <span style={{ padding: "3px 8px", borderRadius: 999, background: profile.evidence === "ai-draft" ? "rgba(232,168,159,.13)" : "rgba(143,227,192,.11)", font: `500 10px/1 ${MN}`, letterSpacing: ".08em", textTransform: "uppercase", color: profile.evidence === "ai-draft" ? "#E8A89F" : "#8FE3C0" }}>{profile.evidenceLabel}</span>
                 {profile.tier === "advanced" && <span style={{ padding: "3px 8px", borderRadius: 999, background: "rgba(203,185,233,.16)", font: `500 10px/1 ${MN}`, letterSpacing: ".08em", textTransform: "uppercase", color: "#CBB9E9" }}>advanced</span>}
               </div>
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 10 }}>
-                {model.audio.uk && <button className="word-learning-drawer-focus" type="button" onClick={() => onPlayAudio("uk")} style={{ ...buttonStyle, minHeight: 32, padding: "4px 9px", border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", color: "#BFD9F2", font: `400 11px/1 ${SS}` }}>◂)) UK</button>}
-                {model.audio.us && <button className="word-learning-drawer-focus" type="button" onClick={() => onPlayAudio("us")} style={{ ...buttonStyle, minHeight: 32, padding: "4px 9px", border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", color: "#BFD9F2", font: `400 11px/1 ${SS}` }}>◂)) US</button>}
-                {!model.audio.uk && !model.audio.us && model.audio.any && <button className="word-learning-drawer-focus" type="button" onClick={() => onPlayAudio("any")} style={{ ...buttonStyle, minHeight: 32, padding: "4px 9px", border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", color: "#BFD9F2", font: `400 11px/1 ${SS}` }}>◂)) audio</button>}
-                {!model.audio.available && <button className="word-learning-drawer-focus" type="button" onClick={onSpeak} style={{ ...buttonStyle, minHeight: 32, padding: "4px 9px", border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", color: "#BFD9F2", font: `400 11px/1 ${SS}` }}>◂)) say it</button>}
+                {model.audio.uk && <button className="word-learning-drawer-focus" type="button" onClick={() => onPlayAudio("uk")} style={{ ...buttonStyle, minHeight: 32, padding: "4px 9px", border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", color: "#BFD9F2", font: `400 11px/1 ${SS}` }}>UK audio</button>}
+                {model.audio.us && <button className="word-learning-drawer-focus" type="button" onClick={() => onPlayAudio("us")} style={{ ...buttonStyle, minHeight: 32, padding: "4px 9px", border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", color: "#BFD9F2", font: `400 11px/1 ${SS}` }}>US audio</button>}
+                {!model.audio.uk && !model.audio.us && model.audio.any && <button className="word-learning-drawer-focus" type="button" onClick={() => onPlayAudio("any")} style={{ ...buttonStyle, minHeight: 32, padding: "4px 9px", border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", color: "#BFD9F2", font: `400 11px/1 ${SS}` }}>Dictionary audio</button>}
+                {!model.audio.available && <button className="word-learning-drawer-focus" type="button" onClick={onSpeak} style={{ ...buttonStyle, minHeight: 32, padding: "4px 9px", border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", color: "#BFD9F2", font: `400 11px/1 ${SS}` }}>Play device voice</button>}
               </div>
             </div>
             <button className="word-learning-drawer-focus" type="button" onClick={onClose} aria-label="Close word learning drawer" style={{ ...buttonStyle, flex: "none", width: 44, height: 44, display: "grid", placeItems: "center", border: "1px solid rgba(241,238,230,.1)", background: "none", color: "#94A0B4", fontSize: 13 }}>✕</button>
@@ -205,11 +214,11 @@ export function WordLearningDrawer({
 
           {tabs.map((item) => {
             const selected = item.id === tab;
-            return <div key={item.id} id={`${tabsId}-${item.id}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${item.id}`} hidden={!selected} aria-hidden={!selected} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "16px 18px 22px", display: "flex", flexDirection: "column", gap: 18 }}>
+            return <div key={item.id} id={`${tabsId}-${item.id}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${item.id}`} hidden={!selected} aria-hidden={!selected} style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "16px 18px 22px", display: selected ? "flex" : "none", flexDirection: "column", gap: 18 }}>
             {item.id === "meaning" && (
               <>
                 {profile.evidence === "ai-draft" && <p style={{ margin: 0, padding: "11px 13px", borderRadius: 10, border: "1px solid rgba(232,168,159,.25)", background: "rgba(232,168,159,.07)", font: `400 12px/1.55 ${SS}`, color: "#E8A89F" }}>This meaning is an AI draft, not a sourced dictionary meaning.</p>}
-                {model.primarySense ? <Sense sense={model.primarySense} primary selected={selectedSense?.id === model.primarySense.id} onSelect={onSelectSense} /> : <EmptyState>There is no meaning available for this word yet.</EmptyState>}
+                {model.primarySense ? <Sense evidenceLabel={profile.evidenceLabel} sense={model.primarySense} primary selected={selectedSense?.id === model.primarySense.id} onSelect={onSelectSense} /> : <EmptyState>There is no meaning available for this word yet.</EmptyState>}
                 {model.otherSenses.length > 0 && <section aria-label="Additional meanings" style={{ display: "flex", flexDirection: "column", gap: 11 }}>
                   <h3 style={{ margin: 0, font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: "#94A0B4" }}>Other meanings</h3>
                   {model.otherSenses.map((sense) => <Sense key={sense.id} sense={sense} selected={selectedSense?.id === sense.id} onSelect={onSelectSense} />)}
@@ -219,12 +228,11 @@ export function WordLearningDrawer({
 
             {item.id === "use" && (
               <>
-                {selectedSense?.aiLearning && <AiLearningCard key={selectedSense.id} card={selectedSense.aiLearning} />}
                 {selectedExamples.length > 0 ? <section aria-label="Examples" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <h3 style={{ margin: 0, font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: "#94A0B4" }}>Examples</h3>
                   {selectedExamples.map((example, index) => <blockquote key={`${example.text}-${index}`} style={{ margin: 0, padding: "13px 15px", borderLeft: "2px solid rgba(191,217,242,.4)", background: "rgba(191,217,242,.05)", borderRadius: "0 10px 10px 0" }}><p style={{ margin: 0, font: `italic 400 15px/1.65 ${SF}`, color: "#D8D3C8" }}>{example.text}</p><footer style={{ marginTop: 8 }}>{example.sources?.length ? <SourceAttribution sources={example.sources} label="Example source" /> : sourceLabel(example.source)}</footer></blockquote>)}
                 </section> : <EmptyState>Usage examples have not been authored for this word yet.</EmptyState>}
-                <UsageSection title="Patterns" label="Usage patterns" items={model.usage.patterns} empty="No reviewed usage patterns yet.">
+                <UsageSection title="Patterns" label="Usage patterns" items={model.usage.patterns}>
                   {model.usage.patterns.map((pattern, index) => <section key={`${pattern.pattern}-${index}`} style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 13px", borderRadius: 10, background: "rgba(241,238,230,.04)" }}>
                     <p style={{ margin: 0, font: `600 14px/1.45 ${SS}`, color: "#E8E4DA" }}>{pattern.pattern}</p>
                     <p style={{ margin: 0, font: `400 13px/1.6 ${SS}`, color: "#D8D3C8" }}>{pattern.explanation}</p>
@@ -232,14 +240,16 @@ export function WordLearningDrawer({
                     <SourceAttribution sources={pattern.sources} />
                   </section>)}
                 </UsageSection>
-                <UsageSection title="Common phrases" label="Collocation phrases" items={model.usage.collocations} empty="No reviewed collocation phrases yet.">
+                <UsageSection title="Common phrases" label="Collocation phrases" items={model.usage.collocations}>
                   {model.usage.collocations.map((collocation, index) => <section key={`${collocation.phrase}-${index}`} style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 13px", borderRadius: 10, background: "rgba(241,238,230,.04)" }}><p style={{ margin: 0, font: `600 14px/1.45 ${SS}`, color: "#E8E4DA" }}>{collocation.phrase}</p>{collocation.explanation && <p style={{ margin: 0, font: `400 13px/1.6 ${SS}`, color: "#D8D3C8" }}>{collocation.explanation}</p>}<SourceAttribution sources={collocation.sources} /></section>)}
                 </UsageSection>
-                <UsageSection title="Watch out" label="Common mistakes" items={model.usage.commonMistakes} empty="No reviewed common mistakes yet.">
+                <UsageSection title="Watch out" label="Common mistakes" items={model.usage.commonMistakes}>
                   {model.usage.commonMistakes.map((mistake, index) => <section key={`${mistake.incorrect}-${index}`} style={{ display: "flex", flexDirection: "column", gap: 8, padding: "12px 13px", borderRadius: 10, background: "rgba(232,168,159,.06)" }}><p style={{ margin: 0, font: `400 13px/1.6 ${SS}`, color: "#E8A89F" }}>{mistake.incorrect}</p><p style={{ margin: 0, font: `600 13px/1.6 ${SS}`, color: "#8FE3C0" }}>{mistake.correction}</p><p style={{ margin: 0, font: `400 13px/1.6 ${SS}`, color: "#D8D3C8" }}>{mistake.explanation}</p><SourceAttribution sources={mistake.sources} /></section>)}
                 </UsageSection>
-                {profile.forms.length > 0 && <section aria-label="Forms"><h3 style={{ margin: "0 0 9px", font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: "#94A0B4" }}>Forms</h3><div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>{profile.forms.map((form) => <span key={form} style={{ padding: "6px 9px", borderRadius: 999, border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", font: `400 12px/1 ${SS}`, color: "#D8D3C8" }}>{form}</span>)}</div></section>}
+                {missingGuidance && <p style={{ margin: 0, font: `400 12px/1.5 ${SS}`, color: "#A9B2C0" }}>Awaiting review: {missingGuidance}.</p>}
+                {forms.some(form => form !== profile.lemma) && <section aria-label="Forms"><h3 style={{ margin: "0 0 9px", font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: "#94A0B4" }}>Forms</h3><div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>{forms.map((form) => <span key={form} style={{ padding: "6px 9px", borderRadius: 999, border: "1px solid rgba(241,238,230,.12)", background: "rgba(241,238,230,.04)", font: `400 12px/1 ${SS}`, color: "#D8D3C8" }}>{form}</span>)}</div></section>}
                 {profile.usageNote && <section aria-label="Usage note"><h3 style={{ margin: "0 0 9px", font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: "#94A0B4" }}>Usage note</h3><p style={{ margin: 0, font: `400 14px/1.6 ${SS}`, color: "#D8D3C8" }}>{profile.usageNote}</p></section>}
+                {selectedSense?.aiLearning && <AiLearningCard key={selectedSense.id} card={selectedSense.aiLearning} />}
                 {held && <button className="word-learning-drawer-focus" type="button" disabled={practiceUnavailable} aria-describedby={practiceUnavailable ? `${tabsId}-practice-note` : undefined} onClick={onCompose} style={{ ...buttonStyle, cursor: practiceUnavailable ? "not-allowed" : "pointer", opacity: practiceUnavailable ? .6 : 1, width: "100%", padding: 12, border: `1px solid ${solid ? "rgba(143,227,192,.3)" : "rgba(203,185,233,.32)"}`, background: solid ? "rgba(143,227,192,.12)" : "rgba(203,185,233,.14)", color: solid ? "#8FE3C0" : "#CBB9E9", font: `600 13px/1 ${SS}` }}>{solid ? "◆ Used in a sentence" : "✎ Use it in a sentence"}</button>}
                 {practiceUnavailable && <p id={`${tabsId}-practice-note`} style={{ margin: 0, font: `400 12px/1.6 ${SS}`, color: "#F2D9A0" }}>{selectedSense?.limitedExamples ? "Sentence practice needs a reviewed, sourced example." : "Sentence practice is unavailable for this meaning."}</p>}
               </>
@@ -252,13 +262,14 @@ export function WordLearningDrawer({
               </>
             )}
 
-            <div style={{ marginTop: "auto", paddingTop: 14, borderTop: "1px solid rgba(241,238,230,.08)", display: "flex", flexDirection: "column", gap: 9 }}>
-              <button className="word-learning-drawer-focus" type="button" onClick={onOpenQuiz} disabled={held || !selectedSenseCanClaim} style={{ ...buttonStyle, width: "100%", padding: 12, border: `1px solid ${held ? "rgba(143,227,192,.28)" : !selectedSenseCanClaim ? "rgba(232,168,159,.28)" : "transparent"}`, cursor: held || !selectedSenseCanClaim ? "default" : "pointer", background: held ? "rgba(143,227,192,.1)" : !selectedSenseCanClaim ? "rgba(232,168,159,.08)" : "linear-gradient(96deg,#BFD9F2,#8FE3C0)", color: held ? "#8FE3C0" : !selectedSenseCanClaim ? "#E8A89F" : "#0A1020", font: `600 13px/1 ${SS}` }}>{held ? "✓ Held — this star is yours" : "Check what you know, then claim it"}</button>
-              {!held && !selectedSenseCanClaim && selectedSenseBlockReason && <p style={{ margin: 0, font: `400 11.5px/1.55 ${SS}`, color: "#E8A89F" }}>{selectedSenseBlockReason}</p>}
-              <div style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "space-between", fontSize: 11.5, color: "#6B7789" }}><span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 6, height: 6, borderRadius: 999, background: rarity.dot }} /><span style={{ color: rarity.dot, fontWeight: 500 }}>{rarity.word}</span><span>{rarity.text}</span></span>{xp !== null && <span style={{ font: `500 10.5px/1 ${MN}`, color: "#F2D9A0" }}>+{xp} xp</span>}</div>
-            </div>
             </div>;
           })}
+          <div style={{ flex: "none", padding: "10px 18px max(10px, env(safe-area-inset-bottom))", borderTop: "1px solid rgba(241,238,230,.08)", display: "flex", flexDirection: "column", gap: 9 }}>
+            <button className="word-learning-drawer-focus" type="button" onClick={onOpenQuiz} disabled={held || !selectedSenseCanClaim} style={{ ...buttonStyle, width: "100%", padding: 12, border: `1px solid ${held ? "rgba(143,227,192,.28)" : !selectedSenseCanClaim ? "rgba(232,168,159,.28)" : "transparent"}`, cursor: held || !selectedSenseCanClaim ? "default" : "pointer", background: held ? "rgba(143,227,192,.1)" : !selectedSenseCanClaim ? "rgba(232,168,159,.08)" : "linear-gradient(96deg,#BFD9F2,#8FE3C0)", color: held ? "#8FE3C0" : !selectedSenseCanClaim ? "#E8A89F" : "#0A1020", font: `600 13px/1 ${SS}` }}>{held ? "✓ Held — this star is yours" : "Check what you know, then claim it"}</button>
+            {!held && !selectedSenseCanClaim && selectedSenseBlockReason && <p style={{ margin: 0, font: `400 11.5px/1.55 ${SS}`, color: "#E8A89F" }}>{selectedSenseBlockReason}</p>}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "space-between", fontSize: 11.5, color: "#6B7789" }}><span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 6, height: 6, borderRadius: 999, background: rarity.dot }} /><span style={{ color: rarity.dot, fontWeight: 500 }}>{rarity.word}</span><span>{rarity.text}</span></span>{xp !== null && <span style={{ font: `500 10.5px/1 ${MN}`, color: "#F2D9A0" }}>+{xp} xp</span>}</div>
+          </div>
+
         </>
       ) : <UnavailableDrawer display={display} partOfSpeech={partOfSpeech} loadState={loadState} errorMessage={errorMessage} chart={chart} held={held} solid={solid} xp={xp} rarity={rarity} onClose={onClose} onRetry={onRetry} onCompose={onCompose} />}
     </aside>
@@ -304,11 +315,12 @@ function UnavailableDrawer({
   </>;
 }
 
-function Sense({ sense, primary = false, selected, onSelect }: { sense: WordLearningProfile["senses"][number]; primary?: boolean; selected: boolean; onSelect: (senseId: string) => void }) {
+function Sense({ sense, primary = false, selected, onSelect, evidenceLabel }: { evidenceLabel?: string; sense: WordLearningProfile["senses"][number]; primary?: boolean; selected: boolean; onSelect: (senseId: string) => void }) {
   return <div style={{ display: "flex", flexDirection: "column", flexShrink: 0, gap: 6 }}>
     <button className="word-learning-drawer-focus" type="button" data-sense-id={sense.id} aria-pressed={selected} onClick={() => onSelect(sense.id)} style={{ ...buttonStyle, display: "flex", flexDirection: "column", flexShrink: 0, gap: 8, padding: 11, textAlign: "left", border: `1px solid ${selected ? "rgba(191,217,242,.45)" : "rgba(241,238,230,.1)"}`, background: selected ? "rgba(191,217,242,.09)" : "rgba(241,238,230,.025)", color: "inherit" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
         <span style={{ font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: primary ? "#BFD9F2" : "#94A0B4" }}>{primary ? "Primary meaning" : sense.partOfSpeech}</span>
+        {evidenceLabel && <span style={{ font: `500 11px/1.3 ${SS}`, color: "#BFD9F2" }}>{evidenceLabel} meaning</span>}
         {primary && <span style={{ font: `400 10px/1 ${MN}`, color: "#94A0B4" }}>{sense.partOfSpeech}</span>}
         <span style={{ padding: "3px 7px", borderRadius: 999, background: "rgba(241,238,230,.06)", font: `400 9.5px/1 ${MN}`, color: "#94A0B4" }}>{sense.sources?.[0]?.label ?? sourceLabel(sense.source)}</span>
       </div>
@@ -334,14 +346,13 @@ function UsageSection({
   title,
   label,
   items,
-  empty,
   children,
 }: {
   title: string;
   label: string;
   items: readonly unknown[];
-  empty: string;
   children: React.ReactNode;
 }) {
-  return <section aria-label={label} style={{ display: "flex", flexDirection: "column", gap: 10 }}><h3 style={{ margin: 0, font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: "#94A0B4" }}>{title}</h3>{items.length > 0 ? children : <EmptyState>{empty}</EmptyState>}</section>;
+  if (!items.length) return null;
+  return <section aria-label={label} style={{ display: "flex", flexDirection: "column", gap: 10 }}><h3 style={{ margin: 0, font: `600 9.5px/1 ${MN}`, letterSpacing: ".18em", textTransform: "uppercase", color: "#94A0B4" }}>{title}</h3>{children}</section>;
 }

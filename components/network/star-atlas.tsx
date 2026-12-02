@@ -247,10 +247,10 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
   const [engineError, setEngineError] = useState<string | null>(null);
   const [previewVisible, setPreviewVisible] = useState(true);
   const [renderFallback, setRenderFallback] = useState(false);
-  const [fallbackController, setFallbackController] = useState<Pick<GalaxyController, "openChart" | "openWord"> | null>(null);
   const [fullMode, dispatchFullMode] = useReducer(reduceFullMode, initialFullModeState);
 
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const drawerOpener = useRef<HTMLElement | null>(null);
   const searchAreaRef = useRef<HTMLDivElement | null>(null);
   const resourcesRef = useRef<AtlasResources | null>(null);
   const engineDelegateRef = useRef<ProgressiveStarEngine | null>(null);
@@ -447,10 +447,23 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
     const resources = resourcesRef.current;
     if (!lemma) {
       setFocus(null);
+      const opener = drawerOpener.current;
+      drawerOpener.current = null;
+      if (opener) requestAnimationFrame(() => {
+        const target = opener.isConnected && !opener.closest("[inert]") ? opener : searchAreaRef.current?.querySelector("input");
+        target?.focus({ preventScroll: true });
+      });
       resources?.selection.clear();
-      resources?.controller.clearSelection();
+      // Keep the fallback list (and its keyboard opener) mounted on return.
+      if (!opener?.closest("[data-fallback-words]")) resources?.controller.clearSelection();
       if (resources) { resources.engine.setPanelOffset(narrow ? 0 : -272); resources.engine.clearFocus(); }
       return;
+    }
+    const active = document.activeElement;
+    if (!drawerOpener.current && active instanceof HTMLElement) {
+      drawerOpener.current = searchAreaRef.current?.contains(active)
+        ? searchAreaRef.current.querySelector("input")
+        : active === document.body ? hostRef.current : active;
     }
     setQ("");
     setResults([]);
@@ -548,7 +561,6 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
     host.addEventListener("touchstart", cancelIdlePrefetch, { passive: true });
     connection?.addEventListener("change", updateSaveData);
     resourcesRef.current = { engine: atlasEngine, store, catalog, controller: activeController, selection };
-    setFallbackController(activeController);
     markGalaxyCriticalReady();
     setEngineReady(true);
 
@@ -619,7 +631,6 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
       unsubscribeSelection();
       selection.clear();
       resourcesRef.current = null;
-      setFallbackController(null);
       activeController.dispose();
       atlasEngine.dispose();
       setPreviewMode(false);
@@ -850,27 +861,16 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
       }).catch(() => {});
   }, [owned, atlas, residentShards, wordData, showToast]);
 
-  const answerChoice = useCallback((id: string) => {
-    setQuiz((q0) => {
-      if (!q0 || q0.revealed) return q0;
-      const ok = id === q0.answer;
-      const attempts = q0.attempts + 1;
-      if (!ok && attempts < 2) return { ...q0, attempts, wrong: id, nudge: true };
-      if (ok) doClaim(q0.lemma, q0.senseId);
-      return { ...q0, attempts, revealed: true, correct: ok, wrong: ok ? null : id };
-    });
-  }, [doClaim]);
-
-  const submitType = useCallback(() => {
-    setQuiz((q0) => {
-      if (!q0 || q0.revealed) return q0;
-      const ok = isCorrectTypedClaimAnswer(q0, q0.input);
-      const attempts = q0.attempts + 1;
-      if (!ok && attempts < 2) return { ...q0, attempts, nudge: true };
-      if (ok) doClaim(q0.lemma, q0.senseId);
-      return { ...q0, attempts, revealed: true, correct: ok };
-    });
-  }, [doClaim]);
+  function answerQuiz(choice?: string) {
+    if (!quiz || quiz.revealed) return;
+    const correct = choice === undefined
+      ? isCorrectTypedClaimAnswer(quiz, quiz.input)
+      : choice === quiz.answer;
+    const attempts = quiz.attempts + 1;
+    const revealed = correct || attempts >= 2;
+    setQuiz({ ...quiz, attempts, revealed, correct, wrong: correct ? null : choice, nudge: !revealed });
+    if (correct) void doClaim(quiz.lemma, quiz.senseId);
+  }
 
   const focusedNeighbors = useMemo(() => {
     if (!focus) return [] as { lemma: string; type: string }[];
@@ -910,7 +910,8 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
         }
         return;
       }
-      if (typing || !focus) return;
+      if (ev.defaultPrevented || typing || !focus || quiz || compose || chatOpen) return;
+      if (ev.target instanceof Element && ev.target.closest("button, a, summary, audio, select, [role=tab], [contenteditable=true]")) return;
       const nb = focusedNeighbors;
       if (ev.key === "Enter") { ev.preventDefault(); openQuiz(focus, selectedSenseId); return; }
       if (ev.key === "ArrowUp") {
@@ -928,7 +929,7 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, quiz, listMenuOpen, keyOpen, chatOpen, narrow, railOpen, focus, chart, select, focusedNeighbors, openQuiz, selectedSenseId]);
+  }, [view, quiz, compose, listMenuOpen, keyOpen, chatOpen, narrow, railOpen, focus, chart, select, focusedNeighbors, openQuiz, selectedSenseId]);
 
   // ---- tutor ----
   const sendChat = useCallback((preset?: string) => {
@@ -1399,26 +1400,22 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
 
       {/* ---------- MOUNTED SKY ---------- */}
       <div style={{ position: "absolute", top: "var(--atlas-header-height)", left: 0, right: 0, bottom: 0, zIndex: 0, opacity: view === "galaxy" ? 1 : 0, pointerEvents: view === "galaxy" ? "auto" : "none", transition: "opacity .32s ease" }}>
-        <div data-testid="galaxy-host" ref={hostRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: renderFallback || previewVisible ? "none" : "auto" }} />
+        <div data-testid="galaxy-host" tabIndex={-1} aria-label="Vocabulary galaxy" ref={hostRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: renderFallback || previewVisible ? "none" : "auto" }} />
         {(renderFallback || previewVisible) && (
           <FallbackConstellation
             manifest={manifest}
-            controller={fallbackController}
+            controller={engineReady ? { openChart: pickChart, openWord: select } : null}
             selectedChartId={chart}
             selectedLemma={focus}
             selectedShard={chart ? residentShards.get(chart) ?? null : null}
             owned={owned}
             used={used}
             route={new Set(route)}
+            compact={narrow}
             variant={renderFallback ? "fallback" : "preview"}
           />
         )}
         <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(120% 90% at 50% 45%,transparent 40%,rgba(7,11,22,.55) 100%)" }} />
-      </div>
-
-      <div data-testid="galaxy-status" aria-live="polite" role="status" style={{ position: "absolute", left: "50%", top: narrow ? 110 : 68, zIndex: 22, transform: "translateX(-50%)", display: view === "galaxy" ? "flex" : "none", alignItems: "center", gap: 8, maxWidth: "calc(100% - 32px)", padding: "6px 11px", borderRadius: 999, background: "rgba(10,15,28,.78)", color: controllerStatus.chartLoad === "error" || engineError ? "#E8A89F" : "#6B7789", backdropFilter: "blur(12px)", font: `500 10px/1.3 ${MN}`, letterSpacing: ".04em", pointerEvents: controllerStatus.chartLoad === "error" ? "auto" : "none", whiteSpace: "nowrap" }}>
-        <span>{engineError ?? (engineReady ? skyStatusText : "Charting constellations…")}</span>
-        {controllerStatus.chartLoad === "error" && !engineError && <button onClick={retrySelection} style={{ padding: "3px 8px", border: "1px solid rgba(232,168,159,.34)", borderRadius: 999, background: "transparent", color: "#E8A89F", cursor: "pointer", font: `600 10px/1 ${SS}` }}>Retry</button>}
       </div>
 
       {/* ---------- TUTOR ---------- */}
@@ -1431,15 +1428,19 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
       {/* ---------- GALAXY HUD ---------- */}
       {view === "galaxy" && (
         <main style={{ position: "absolute", top: "var(--atlas-header-height)", left: 0, right: 0, bottom: 0, zIndex: 1, overflow: "hidden", pointerEvents: "none" }}>
+          <div data-testid="galaxy-status" aria-live="polite" role="status" style={{ position: "absolute", left: "50%", top: narrow ? 62 : 11, zIndex: 22, transform: "translateX(-50%)", display: view === "galaxy" ? "flex" : "none", alignItems: "center", gap: 8, maxWidth: "calc(100% - 32px)", padding: "6px 11px", borderRadius: 999, background: "rgba(10,15,28,.78)", color: controllerStatus.chartLoad === "error" || engineError ? "#E8A89F" : "#6B7789", backdropFilter: "blur(12px)", font: `500 10px/1.3 ${MN}`, letterSpacing: ".04em", pointerEvents: controllerStatus.chartLoad === "error" ? "auto" : "none", textAlign: "center", whiteSpace: narrow ? "normal" : "nowrap" }}>
+            <span>{engineError ?? (engineReady ? skyStatusText : "Charting constellations…")}</span>
+            {controllerStatus.chartLoad === "error" && !engineError && <button onClick={retrySelection} style={{ padding: "3px 8px", border: "1px solid rgba(232,168,159,.34)", borderRadius: 999, background: "transparent", color: "#E8A89F", cursor: "pointer", font: `600 10px/1 ${SS}` }}>Retry</button>}
+          </div>
           {narrow && (
-            <button data-testid="mobile-rail-toggle" onClick={() => setRailOpen((v) => !v)} style={{ position: "absolute", left: 12, top: 12, zIndex: 26, pointerEvents: "auto", display: "flex", alignItems: "center", gap: 8, padding: "9px 14px", border: "1px solid rgba(241,238,230,.12)", borderRadius: 999, background: "rgba(10,15,28,.9)", color: "#F1EEE6", cursor: "pointer", font: `500 12.5px/1 ${SS}`, backdropFilter: "blur(14px)" }}>
+            <button aria-expanded={railOpen} aria-controls="atlas-chart-rail" data-testid="mobile-rail-toggle" onClick={() => setRailOpen((v) => !v)} style={{ position: "absolute", left: 12, top: 8, minHeight: 44, zIndex: 26, pointerEvents: "auto", display: "flex", alignItems: "center", gap: 8, padding: "9px 14px", border: "1px solid rgba(241,238,230,.12)", borderRadius: 999, background: "rgba(10,15,28,.9)", color: "#F1EEE6", cursor: "pointer", font: `500 12.5px/1 ${SS}`, backdropFilter: "blur(14px)" }}>
               <span style={{ font: `400 12px/1 ${MN}`, color: "#BFD9F2" }}>{railOpen ? "✕" : "◇"}</span>
               <span>{railOpen ? "Close" : mode === "run" ? "Tonight's run" : mode === "ladder" ? "Ladder" : "Charts"}</span>
             </button>
           )}
 
           {/* LEFT RAIL */}
-          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 272, zIndex: 25, display: "flex", flexDirection: "column", gap: 10, padding: 14, paddingTop: narrow ? 60 : 14, overflowY: "auto", pointerEvents: "none", transform: `translateX(${railX})`, transition: "transform .3s cubic-bezier(.2,.8,.2,1)" }}>
+          <div id="atlas-chart-rail" inert={railX !== "0px"} style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 272, zIndex: 25, display: "flex", flexDirection: "column", gap: 10, padding: 14, paddingTop: narrow ? 60 : 14, overflowY: "auto", pointerEvents: "none", transform: `translateX(${railX})`, transition: "transform .3s cubic-bezier(.2,.8,.2,1)" }}>
             <div style={{ pointerEvents: "auto", display: "flex", gap: 3, padding: 3, borderRadius: 12, background: "rgba(10,15,28,.86)", border: "1px solid rgba(241,238,230,.1)", backdropFilter: "blur(16px)" }}>
               {MODE_DEFS.map(([id, glyph, label]) => (
                 <button data-testid={`mode-${id}`} key={id} onClick={() => setModeTo(id as "chart" | "run" | "ladder")} style={{ flex: 1, padding: "8px 4px 7px", border: "none", borderRadius: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, transition: "background .18s ease", background: mode === id ? "rgba(241,238,230,.12)" : "transparent" }}>
@@ -1636,7 +1637,7 @@ export function StarAtlas({ manifest, listSlug }: { manifest: GalaxyManifest; li
       {quiz && (
         <QuizModal quiz={quiz} atlas={atlas} onClose={() => setQuiz(null)}
           onInput={(v) => setQuiz((q0) => (q0 ? { ...q0, input: v } : q0))}
-          onChoice={answerChoice} onSubmitType={submitType} />
+          onChoice={answerQuiz} onSubmitType={() => answerQuiz()} />
       )}
 
       {compose && (

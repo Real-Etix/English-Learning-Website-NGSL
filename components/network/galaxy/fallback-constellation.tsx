@@ -32,8 +32,8 @@ export type ProjectedFallbackChart = {
 };
 
 type FallbackController = {
-  openChart(chartId: string): Promise<ChartShard | null>;
-  openWord(lemma: string): Promise<boolean>;
+  openChart(chartId: string): void;
+  openWord(lemma: string): void;
 };
 
 function projectRaw(chart: GalaxyChart): { chart: GalaxyChart; x: number; y: number } {
@@ -122,6 +122,7 @@ export function FallbackConstellation({
   used,
   route,
   variant = "fallback",
+  compact = false,
 }: {
   manifest: GalaxyManifest;
   controller: FallbackController | null;
@@ -132,9 +133,19 @@ export function FallbackConstellation({
   used: ReadonlySet<string>;
   route: ReadonlySet<string>;
   variant?: "fallback" | "preview";
+  compact?: boolean;
 }) {
   const projectedCharts = useMemo(() => projectChartsToConstellation(manifest.charts), [manifest.charts]);
   const selectedChart = selectedChartId ? manifest.charts.find((chart) => chart.id === selectedChartId) ?? null : null;
+  // Use a handful of spaced landmarks while the mobile renderer starts. The
+  // chart picker keeps every chart reachable when WebGL is unavailable.
+  const compactCharts = useMemo(() => {
+    if (!compact) return [];
+    const sorted = [...manifest.charts].sort((a, b) => b.wordCount - a.wordCount);
+    const landmarks = sorted.filter(chart => chart.id !== "drift").slice(0, 6);
+    if (selectedChart && !landmarks.includes(selectedChart)) landmarks.splice(5, 1, selectedChart);
+    return landmarks;
+  }, [compact, manifest.charts, selectedChart]);
   const readyText = selectedShard && selectedChart
     ? `${selectedChart.name} words ready · ${selectedShard.words.length} words`
     : selectedChart
@@ -147,9 +158,10 @@ export function FallbackConstellation({
         position: "absolute",
         inset: 0,
         display: "grid",
-        gridTemplateColumns: variant === "preview" ? "minmax(0, 1fr)" : "minmax(0, 1.6fr) minmax(280px, 0.9fr)",
+        gridTemplateRows: compact && variant === "fallback" ? "minmax(0,1fr) minmax(0,1fr)" : undefined,
+        gridTemplateColumns: compact || variant === "preview" ? "minmax(0, 1fr)" : "minmax(0, 1.6fr) minmax(280px, 0.9fr)",
         gap: 16,
-        padding: 16,
+        padding: compact ? "94px 12px 40px" : 16,
         pointerEvents: "auto",
       }}
     >
@@ -157,6 +169,7 @@ export function FallbackConstellation({
         aria-label={`${manifest.list.label} constellation fallback`}
         style={{
           minWidth: 0,
+          minHeight: 0,
           padding: 14,
           borderRadius: 18,
           border: "1px solid rgba(241,238,230,.08)",
@@ -165,7 +178,19 @@ export function FallbackConstellation({
           boxShadow: variant === "preview" ? "none" : "0 20px 50px rgba(0,0,0,.36)",
         }}
       >
-        <svg
+        {compact ? <div style={{ height: "100%", overflowY: "auto", display: "grid", alignContent: "safe center", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 12, padding: "6px" }}>
+            {compactCharts.map(chart => <button key={chart.id} type="button" data-fallback-chart="" onClick={() => void controller?.openChart(chart.id)}
+              style={{ minHeight: 54, padding: "6px", borderRadius: 16, border: `1px solid ${chart.hue}`, color: "#F1EEE6", background: "#101827", fontSize: 13 }}>
+              <span aria-hidden="true" style={{ display: "block", color: chart.hue }}>{chart.glyph}</span>{chart.name}
+            </button>)}
+          </div>
+          {variant === "fallback" && <select aria-label="Browse all charts" value={selectedChartId ?? ""} onChange={e => void controller?.openChart(e.target.value)}
+            style={{ width: "100%", minHeight: 44, color: "#F1EEE6", background: "#101827" }}>
+            <option value="" disabled>Browse all charts</option>
+            {manifest.charts.map(chart => <option key={chart.id} value={chart.id}>{chart.name}</option>)}
+          </select>}
+        </div> : <svg
           viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
           aria-label={`${manifest.list.label} chart constellation`}
           style={{ display: "block", width: "100%", height: "100%" }}
@@ -234,13 +259,14 @@ export function FallbackConstellation({
               </g>
             );
           })}
-        </svg>
+        </svg>}
       </section>
 
-      {variant === "fallback" && <aside
+      {variant === "fallback" && <aside data-fallback-words=""
         aria-label={selectedChart ? `${selectedChart.name} words` : "Chart words"}
         style={{
           minWidth: 0,
+          minHeight: 0,
           display: "flex",
           flexDirection: "column",
           gap: 12,

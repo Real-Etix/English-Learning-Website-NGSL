@@ -323,9 +323,9 @@ describe("WordLearningDrawer", () => {
     expect(sourcedMarkup).toContain("anchor the tent");
 
     const emptyMarkup = render(profile);
-    expect(emptyMarkup).toContain("No reviewed usage patterns yet.");
-    expect(emptyMarkup).toContain("No reviewed collocation phrases yet.");
-    expect(emptyMarkup).toContain("No reviewed common mistakes yet.");
+    expect(emptyMarkup).toContain("Awaiting review: ");
+    expect(emptyMarkup).toContain("patterns, common phrases, common mistakes");
+    expect(emptyMarkup).not.toContain('aria-label="Usage patterns"');
   });
 
   it("marks the selected additional meaning as the claim target", () => {
